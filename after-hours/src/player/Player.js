@@ -138,18 +138,49 @@ export class Player {
     // gravity + character controller
     this.fallVel = this.grounded ? -0.5 : Math.max(-20, this.fallVel - 9.81 * dt);
     const desired = { x: this.vel.x * dt, y: this.fallVel * dt, z: this.vel.z * dt };
+    const gn = this.groundN;
+    if (this.grounded && gn && gn.y > 0.55 && gn.y < 0.995) {
+      // on stairs / ramps: walk along the surface at your normal pace (the
+      // controller would otherwise shave off the uphill part of every step)…
+      const d = Math.hypot(desired.x, desired.z);
+      let px = desired.x, py = 0, pz = desired.z;
+      if (d > 1e-6) {
+        const dot = px * gn.x + pz * gn.z;
+        px -= dot * gn.x; py = -dot * gn.y; pz -= dot * gn.z;
+        const l = Math.hypot(px, py, pz) || 1;
+        px *= d / l; py *= d / l; pz *= d / l;
+      }
+      // …and stick to it along its normal: a straight-down push slides you
+      // back downhill and pins you on the bottom step when walking slowly
+      const stick = 0.5 * dt;
+      desired.x = px - gn.x * stick; desired.y = py - gn.y * stick; desired.z = pz - gn.z * stick;
+      this._intent = { x: px, z: pz };
+    } else this._intent = { x: desired.x, z: desired.z };
     if (this.char && !this.frozen) {
       const { ctrl, col, body } = this.char;
       ctrl.computeColliderMovement(col, desired, this.physics.R.QueryFilterFlags.EXCLUDE_SENSORS, undefined);
       const mv = ctrl.computedMovement();
+      // remember the slope we're standing on for next frame
+      this.groundN = null;
+      for (let i = 0, n = ctrl.numComputedCollisions(); i < n; i++) {
+        const c = ctrl.computedCollision(i); const nn = c && c.normal1;
+        if (nn && nn.y > 0.55 && (!this.groundN || nn.y > this.groundN.y)) this.groundN = { x: nn.x, y: nn.y, z: nn.z };
+      }
       const wasGrounded = this.grounded;
       this.grounded = ctrl.computedGrounded();
       if (!wasGrounded && this.grounded && this.fallVel < -3 && this.onLand) this.onLand(-this.fallVel);
       const t = body.translation();
       const nt = { x: t.x + mv.x, y: t.y + mv.y, z: t.z + mv.z };
       body.setNextKinematicTranslation(nt);
-      // actual velocity after collisions (prevents bob when walking into walls)
-      if (dt > 1e-3) { this.vel.x = mv.x / dt * 0.98 + this.vel.x * 0.02; this.vel.z = mv.z / dt * 0.98 + this.vel.z * 0.02; }
+      // walking into a wall kills speed (no bobbing against it) and sliding along
+      // one keeps the sliding part — but only what the walls actually took away
+      // from the planned step counts, so climbing doesn't compound into a crawl
+      if (dt > 1e-3) {
+        const dh = Math.hypot(this._intent.x, this._intent.z), mh = Math.hypot(mv.x, mv.z);
+        const sp = Math.hypot(this.vel.x, this.vel.z) * (dh > 1e-6 ? Math.min(1, mh / dh) : 1);
+        const tx = mh > 1e-6 ? mv.x / mh * sp : 0, tz = mh > 1e-6 ? mv.z / mh * sp : 0;
+        this.vel.x = tx * 0.98 + this.vel.x * 0.02; this.vel.z = tz * 0.98 + this.vel.z * 0.02;
+      }
       const hh = this.char.halfHeightNow !== undefined ? this.char.halfHeightNow : this.char.halfHeight;
       this.pos.set(nt.x, nt.y - hh - this.char.radius, nt.z);
     }

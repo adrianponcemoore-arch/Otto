@@ -221,17 +221,17 @@ export function column(sb, { x, z, w = 0.6, d = 0.6, h = 2.7, mat = 'column' }) 
  */
 export function doorFrame(sb, { axis, fixed, a, b, top = DOOR_H, side, thick = 0.12, both = false, mat = 'door_frame' }) {
   const face = 0.05, depth = 0.012;
+  // the wall occupies [t0, t1] across its thickness (wallRun: visible face at
+  // `fixed`, body extending away from `side`); casings sit flat on a face
+  const t0 = side > 0 ? fixed - thick : fixed, t1 = side > 0 ? fixed : fixed + thick;
   const sides = both ? [1, -1] : [side];
   for (const s of sides) {
-    const wf = s > 0 ? fixed : fixed - thick; // face plane on that side
-    const off = s > 0 ? 0 : -depth;
+    const c0 = s > 0 ? t1 : t0 - depth, c1 = c0 + depth;
     const pieces = [
-      [[a - face, 0, wf + off], [a, top + face, wf + off + depth]],
-      [[b, 0, wf + off], [b + face, top + face, wf + off + depth]],
-      [[a - face, top, wf + off], [b + face, top + face, wf + off + depth]],
+      [[a - face, 0, c0], [a, top + face, c1]],
+      [[b, 0, c0], [b + face, top + face, c1]],
+      [[a - face, top, c0], [b + face, top + face, c1]],
     ];
-    if (s < 0) { for (const p of pieces) { p[0][2] = fixed - thick - depth; p[1][2] = fixed - thick; } }
-    else { for (const p of pieces) { p[0][2] = fixed; p[1][2] = fixed + depth; } }
     for (const [mn, mx] of pieces) {
       let g;
       if (axis === 'x') g = boxMinMax(mn, mx, 'px nx py ny pz nz');
@@ -240,7 +240,6 @@ export function doorFrame(sb, { axis, fixed, a, b, top = DOOR_H, side, thick = 0
     }
   }
   // jamb faces inside the opening + stop
-  const t0 = side > 0 ? fixed - thick : fixed, t1 = side > 0 ? fixed : fixed + thick;
   const jamb = (mn, mx, f) => sb.add(axis === 'x' ? boxMinMax(mn, mx, f) : boxMinMax([mn[2], mn[1], mn[0]], [mx[2], mx[1], mx[0]], f.replace(/x/g, 'q').replace(/z/g, 'x').replace(/q/g, 'z')), mat, null, { lightmap: false });
   jamb([a, 0, t0], [a + 0.004, top, t1], 'px');
   jamb([b - 0.004, 0, t0], [b, top, t1], 'nx');

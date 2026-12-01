@@ -31,7 +31,7 @@ All third-party assets are CC0 1.0; the full per-asset list (site, id, URL, auth
 - Entity voice: generated with Kokoro-82M (Apache-2.0, voice `bm_george`) via kokoro-onnx, then pitched down and layered with ffmpeg; the rendered file is original to this project.
 
 ## Status / known issues
-Working: all 9 zones with baked lighting, camera-simulation post stack, physics doors (tap / hold / drag), portals, looping stairwell, stretching corridor, entity AI + IK rig, fear, director scares, hiding + breath, keycards / notes / batteries, checkpoints, both endings. Opening cutscene with subtitles, objective hint, `node scripts/playtest.mjs` runs 12 system checks (incl. getting out from under a desk with a chair in the way, and the cutscene).
+Working: all 9 zones with baked lighting, camera-simulation post stack, physics doors (tap / hold / drag), portals, looping stairwell, stretching corridor, entity AI + IK rig, fear, director scares, hiding + breath, keycards / notes / batteries, checkpoints, both endings. Opening cutscene with subtitles, objective hint, `node scripts/playtest.mjs` runs 13 system checks (incl. getting out from under a desk with a chair in the way, climbing stairs, and the cutscene).
 
 Performance: rooms are culled by zone and distance, static props are batched per room by material, and keycaps / chair parts are simplified. Office (heaviest view) ≈ 430 draw calls on Low.
 

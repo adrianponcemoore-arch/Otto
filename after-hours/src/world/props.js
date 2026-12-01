@@ -408,8 +408,9 @@ const BUILD = {
       slat.computeVertexNormals(); boxMapUV(slat);
       const tilt = 1.25 + (crooked && i > n * 0.6 ? rng.float(-0.5, 0.3) : rng.float(-0.04, 0.04));
       const tiltZ = crooked && i > n * 0.5 ? (i - n * 0.5) * 0.004 * crooked : 0;
-      add('blind', tx(slat, [0, y, 0.09], 0, -tilt, tiltZ));
+      // back face: mirror a copy BEFORE placing (tx moves the geometry in place)
       const back = slat.clone(); back.scale(1, 1, -1); back.computeVertexNormals();
+      add('blind', tx(slat, [0, y, 0.09], 0, -tilt, tiltZ));
       add('blind', tx(back, [0, y, 0.09], 0, -tilt, tiltZ));
     }
     if (n > 0) {

@@ -155,6 +155,16 @@ await frames(4);
 const loop2 = await ev(() => { const g = window.__ah.game; return { v: g.level.stairV, y: g.player.pos.y.toFixed(2), labels: g.level.signs.map((s) => s.level) }; });
 check('stairwell loops a storey and advances the floor index', loop2.v === loop + 1, JSON.stringify({ loop, loop2 }));
 
+// 9a. walking up a flight of stairs at a normal pace (used to crawl / pin on the first step)
+const climb0 = await ev(() => { const g = window.__ah.game; const z = g.level.zones.stair; const V = g.player.pos.constructor; g.player.teleport(z.position.clone().add(new V(0.6, 0, 1.25))); g.player.yaw = g.player.smoothYaw = Math.PI; g.player.pitch = g.player.smoothPitch = 0; return 0; });
+await frames(5);
+const c0 = await ev(() => window.__ah.game.player.pos.toArray());
+await page.keyboard.down('KeyW'); await frames(45); await page.keyboard.up('KeyW');
+const c1 = await ev(() => window.__ah.game.player.pos.toArray());
+const climb = { rose: +(c1[1] - c0[1]).toFixed(2), forward: +(c1[2] - c0[2]).toFixed(2) };
+check('walking up the stairs climbs at a normal pace', climb.rose > 0.5 && climb.forward > 1.0, JSON.stringify(climb));
+void climb0;
+
 // 9b. opening cutscene: it appears, talks (subtitled), can be skipped, hands control back
 const intro0 = await ev(() => {
   const g = window.__ah.game;
