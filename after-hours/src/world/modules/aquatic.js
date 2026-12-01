@@ -200,7 +200,7 @@ export function buildPool(sb) {
     const f = { pos: [x, y - 0.005, z], half: [0.22, 0.22], state: st === 'off' ? 'off' : 'on', round: true, flicker: st === 'flicker', along: 'x' };
     if (st !== 'off') {
       f.localId = id++;
-      sb.light({ localId: f.localId, pos: [x, y - 0.01, z], normal: [0, -1, 0], u: [0.2, 0, 0], v: [0, 0, 0.2], flux: 15000, color: METAL_HALIDE });
+      sb.light({ localId: f.localId, pos: [x, y - 0.01, z], normal: [0, -1, 0], u: [0.2, 0, 0], v: [0, 0, 0.2], flux: 19000, color: METAL_HALIDE });
     }
     sb.fixtures.push(f);
   }

@@ -53,15 +53,13 @@ export class Doors {
     const g = new THREE.Group();
     const mk = (geo, key) => { const m = new THREE.Mesh(geo, this.world.material(key, inst, 'probe')); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; };
     mk(geos.slab, fire ? 'door_frame' : matKey);
-    mk(geos.kick, 'brushed_steel');
-    mk(geos.lever, 'brushed_steel');
-    mk(geos.hinges, 'brushed_steel');
+    // all brushed-steel hardware in one mesh (kick plate, levers, hinges, closer arm, push bar)
+    const steel = [geos.kick, geos.lever, geos.hinges];
     if (fire) {
-      // overhead closer + push bar
-      const closer = bevelBox(0.28, 0.06, 0.07, 0.01, 1).translate(-w / 2 + 0.3, LEAF_H / 2 - 0.12, LEAF_T / 2 + 0.04);
-      mk(closer, 'plastic_grey');
-      mk(bevelBox(w - 0.2, 0.05, 0.06, 0.02, 2).translate(0, 0.0, -LEAF_T / 2 - 0.04), 'brushed_steel');
+      mk(bevelBox(0.28, 0.06, 0.07, 0.01, 1).translate(-w / 2 + 0.3, LEAF_H / 2 - 0.12, LEAF_T / 2 + 0.04), 'plastic_grey');
+      steel.push(bevelBox(w - 0.2, 0.05, 0.06, 0.02, 2).translate(0, 0.0, -LEAF_T / 2 - 0.04));
     }
+    mk(mergeAll(steel), 'brushed_steel');
     if (opts.glass || L.glass) {
       mk(box(0.12, 0.7, LEAF_T + 0.002).translate(w * 0.18, 0.3, 0), 'frosted');
     }
@@ -187,7 +185,7 @@ export class Doors {
       if (d.rattle > 0) {
         d.rattle -= dt;
         const off = Math.sin(d.rattle * 90) * 0.004 * (d.rattle / 0.35);
-        d.group.children[2].position.y = off;
+        d.group.children[1].position.y = off;
       }
       if (d.locked || d.fake) continue;
       const body = d.rec.body;

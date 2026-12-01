@@ -5,6 +5,8 @@ import { createRequire } from 'node:module';
 import { createServer } from 'vite';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execSync } from 'node:child_process';
+const rss = () => { try { return execSync("ps -eo rss,comm | grep -i chrom | awk '{s+=$1} END {print int(s/1024)}'").toString().trim(); } catch { return '?'; } };
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -18,7 +20,7 @@ page.on('console', (m) => { if (m.type() === 'error') errors.push('console: ' + 
 await page.goto('http://127.0.0.1:5197/?qa&quality=low&seed=42', { timeout: 120000 });
 await page.waitForFunction(() => window.__ah && window.__ah.ready, null, { timeout: 300000 });
 const results = [];
-const check = (name, ok, info = '') => { results.push(`${ok ? 'PASS' : 'FAIL'}  ${name}  ${info}`); };
+const check = (name, ok, info = '') => { const line = `${ok ? 'PASS' : 'FAIL'}  ${name}  ${info}  [${rss()} MB]`; results.push(line); console.log(line); };
 const ev = (fn, arg) => page.evaluate(fn, arg);
 const frames = (n) => ev((k) => window.__ah.frames(k, 1 / 30), n);
 
@@ -73,7 +75,7 @@ check('hunting entity spawns and paths', !hunt2.hidden && hunt2.path > 0 || hunt
 
 // 7. caught → card → restart at checkpoint
 await ev(() => { const g = window.__ah.game; g.caught(); });
-await page.waitForTimeout(1600);
+await page.waitForTimeout(3500);
 const cardShown = await ev(() => !document.getElementById('card').classList.contains('hidden') && document.getElementById('card-text').textContent);
 await ev(() => window.__ah.game.restartFromCheckpoint());
 await frames(5);

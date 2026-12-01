@@ -20,7 +20,7 @@ function panel(sb, x0, z0, x1, z1, h = PANEL_H) {
   sb.add(boxMinMax(mn, mx, alongX ? 'pz nz' : 'px nx'), 'fabric_panel', null, { uv: 'world', density: 14, collider: 'box' });
   // top cap: rounded trim
   const len = alongX ? mx[0] - mn[0] : mx[2] - mn[2];
-  const cap = bevelBox(alongX ? len : t + 0.008, 0.03, alongX ? t + 0.008 : len, 0.01, 2);
+  const cap = bevelBox(alongX ? len : t + 0.008, 0.03, alongX ? t + 0.008 : len, 0.01, 1);
   sb.add(cap, 'panel_trim', matrix([(mn[0] + mx[0]) / 2, h - 0.015, (mn[2] + mx[2]) / 2]), { density: 14 });
   // base raceway (dark)
   const base = bevelBox(alongX ? len : t + 0.004, 0.08, alongX ? t + 0.004 : len, 0.004, 1);
@@ -38,7 +38,7 @@ function panel(sb, x0, z0, x1, z1, h = PANEL_H) {
 
 function panelEnd(sb, x, z, h = PANEL_H) {
   // vertical end trim post
-  sb.add(bevelBox(PANEL_T + 0.012, h, PANEL_T + 0.012, 0.012, 2), 'panel_trim', matrix([x, h / 2, z]), { density: 14 });
+  sb.add(bevelBox(PANEL_T + 0.012, h, PANEL_T + 0.012, 0.012, 1), 'panel_trim', matrix([x, h / 2, z]), { density: 14 });
 }
 
 function desk(sb, x0, z0, x1, z1) {

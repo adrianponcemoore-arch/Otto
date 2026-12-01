@@ -26,6 +26,7 @@ import { Director } from './systems/Director.js';
 import { UI } from './ui/UI.js';
 import { Volumetrics } from './world/Volumetrics.js';
 import { createSurface } from './core/Materials.js';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { fixtureTable } from './core/Materials.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -91,6 +92,7 @@ export class Game {
     this._setStatus('mapping the dark', 0.85);
     this._buildNav();
     this._buildGameplay();
+    this._groupPropsByRoom();
     const sp = this.spawnPoint();
     this.player.spawn(sp.pos, sp.yaw);
     this.physics.world.step();
@@ -139,6 +141,68 @@ export class Game {
     zd.food = populateFood(ctx, Z.food, seed);
     zd.lobby = populateLobby(ctx, Z.lobby, seed);
     this.level.updateStairSigns();
+  }
+
+  /** Re-parent loose props / doors into a per-room group so whole rooms can be culled by distance. */
+  _groupPropsByRoom() {
+    const skip = new Set(this.world.instances.map((i) => i.group));
+    const keepRoot = new Set([this.fear && this.fear.shadow, this._sil, this.carTarget, this.flashlight && this.flashlight.target]);
+    const loose = this.scene.children.filter((o) => !skip.has(o) && !o.isLight && !o.isCamera && o.name !== 'decals' && o.name !== 'entity' && !keepRoot.has(o));
+    for (const inst of this.world.instances) { inst.propGroup = new THREE.Group(); inst.propGroup.name = inst.name + ':props'; this.scene.add(inst.propGroup); }
+    for (const o of loose) {
+      if (o.isLight || (o.userData && o.userData.keepRoot)) continue;
+      const p = new THREE.Vector3(); o.getWorldPosition(p);
+      const inst = this.world.zoneAt(p.clone().add(new THREE.Vector3(0, 0.3, 0))) || this.world.zoneAt(p);
+      if (inst) inst.propGroup.add(o);
+    }
+    if (!this.params.has('nobatch')) this._batchStatic();
+  }
+
+  /** Static batching: merge every non-interactive, non-physical prop of a room into one mesh per material. */
+  _batchStatic() {
+    const STATIC = new Set(['keyboard', 'crt', 'mouse', 'penCup', 'binders', 'photoFrame', 'calendar', 'outlet', 'lightSwitch', 'thermostat', 'exitSign', 'clock',
+      'extinguisher', 'window', 'frosted', 'toilet', 'sink', 'locker', 'ladder', 'startBlock', 'lifeguardChair', 'bench', 'shutter', 'courtTable', 'linkedSeats',
+      'copier', 'cooler', 'doorPlate', 'fireCabinet', 'glazing', 'elevatorFrame', 'microwave', 'coffeeMaker', 'lunch', 'coat', 'stallDoor', 'deadPlant', 'planterPlant', 'paperStack', 'roundTable']);
+    const keep = new Set();
+    const zd = this.zoneData;
+    const mark = (o) => o && keep.add(o);
+    (zd.office.phones || []).forEach(mark);
+    for (const z of Object.values(zd)) { if (!z) continue; mark(z.tv && z.tv.group); mark(z.vending && z.vending.group); mark(z.reader); (z.entranceDoors || []).forEach(mark); (z.elevators || []).forEach((e) => mark(e.group)); mark(z.car && z.car.group); }
+    const tmp = new THREE.Matrix4();
+    for (const inst of this.world.instances) {
+      const pg = inst.propGroup; if (!pg) continue;
+      const byMat = new Map(); const remove = [];
+      for (const o of pg.children) {
+        if (keep.has(o) || o.userData.body || o.userData.door || o.userData.interact) continue;
+        const isCard = o.isMesh && !o.userData.type;
+        if (!isCard && !STATIC.has(o.userData.type)) continue;
+        let ok = true;
+        o.traverse((m) => { if (m.userData.interact || m.isLight || m.isPoints) ok = false; });
+        if (!ok) continue;
+        o.updateMatrixWorld(true);
+        o.traverse((m) => {
+          if (!m.isMesh || m.isInstancedMesh || m.isSkinnedMesh) return;
+          let g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+          for (const k of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(k)) g.deleteAttribute(k);
+          if (!g.attributes.uv) g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 2), 2));
+          if (!g.attributes.normal) g.computeVertexNormals();
+          g.applyMatrix4(tmp.copy(m.matrixWorld));
+          const key = m.material.uuid;
+          if (!byMat.has(key)) byMat.set(key, { mat: m.material, geos: [], shadow: m.castShadow });
+          byMat.get(key).geos.push(g);
+        });
+        remove.push(o);
+      }
+      for (const o of remove) pg.remove(o);
+      for (const { mat, geos, shadow } of byMat.values()) {
+        const merged = mergeGeometries(geos, false);
+        if (!merged) continue;
+        merged.computeBoundingSphere();
+        const mesh = new THREE.Mesh(merged, mat);
+        mesh.castShadow = shadow; mesh.receiveShadow = true; mesh.matrixAutoUpdate = false;
+        pg.add(mesh);
+      }
+    }
   }
 
   _buildNav() {
@@ -353,13 +417,14 @@ export class Game {
     this.audio.play('distort', { gain: 1, wet: 0.2 });
     this.audio.stopLoop('phone', 0.01);
     this.input.enabled = false;
-    setTimeout(() => {
+    this._caughtT = setTimeout(() => {
       this.ui.card(this.ui.timeString(), 'YOU WERE NOT SUPPOSED TO BE HERE.', '', () => this.restartFromCheckpoint(), 6500);
     }, 1400);
   }
 
   restartFromCheckpoint() {
     const cp = this.checkpoint;
+    clearTimeout(this.ui._ct); clearTimeout(this._caughtT);
     this.ui.hideCard();
     this.entity.reset();
     if (cp.items) this.items.restore(cp.items);
@@ -521,10 +586,16 @@ export class Game {
     if (this._cullT > 0 && !force) return;
     this._cullT = 10;
     const p = this.player.pos;
+    const cur = this.world.zoneAt(p.clone().add(new THREE.Vector3(0, 1, 0)));
+    const curZone = cur ? cur.zone.name : null;
     for (const inst of this.world.instances) {
       const b = inst.bounds;
       const dx = Math.max(b.min.x - p.x, 0, p.x - b.max.x), dz = Math.max(b.min.z - p.z, 0, p.z - b.max.z), dy = Math.max(b.min.y - p.y, 0, p.y - b.max.y - 1);
-      inst.group.visible = Math.hypot(dx, dz, dy) < 46;
+      const d = Math.hypot(dx, dz, dy);
+      const same = inst === cur || (curZone && inst.zone.name === curZone);
+      // rooms behind walls are only drawn when close (seen through a doorway); the current zone always
+      inst.group.visible = same ? d < 60 : d < 20;
+      if (inst.propGroup) inst.propGroup.visible = same ? d < 40 : d < 12;
     }
   }
 
@@ -680,7 +751,12 @@ export class Game {
         for (let i = 0; i < n; i++) { game.step(dt); await new Promise((r) => setTimeout(r, 0)); }
         return game.renderer.info.render;
       },
-      info() { return { calls: game.renderer.info.render.calls, tris: game.renderer.info.render.triangles, geo: game.renderer.info.memory.geometries, tex: game.renderer.info.memory.textures }; },
+      info() {
+        const r = game.renderer; r.info.autoReset = false; r.info.reset();
+        r.setRenderTarget(game.post.rtScene); r.render(game.scene, game.camera); r.setRenderTarget(null);
+        const out = { calls: r.info.render.calls, tris: r.info.render.triangles, geo: r.info.memory.geometries, tex: r.info.memory.textures, programs: r.info.programs.length };
+        r.info.autoReset = true; return out;
+      },
       game,
     };
   }

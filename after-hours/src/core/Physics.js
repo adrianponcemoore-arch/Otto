@@ -106,9 +106,11 @@ export class Physics {
     const col = this.world.createCollider(this.R.ColliderDesc.cuboid(...half).setMass(mass).setFriction(0.4)
       .setCollisionGroups(groups(GROUP_DOOR, GROUP_PLAYER | GROUP_DYNAMIC | GROUP_ENTITY))
       .setActiveEvents(this.R.ActiveEvents.CONTACT_FORCE_EVENTS).setContactForceEventThreshold(400), body);
-    const anchorBody = this.world.createRigidBody(this.R.RigidBodyDesc.fixed().setTranslation(hingePos.x, hingePos.y, hingePos.z));
+    // anchor shares the leaf's rotation so joint limits are relative to the closed pose
+    const anchorBody = this.world.createRigidBody(this.R.RigidBodyDesc.fixed().setTranslation(hingePos.x, hingePos.y, hingePos.z).setRotation(q));
     const local = new THREE.Vector3().subVectors(hingePos, p).applyQuaternion(q.clone().invert());
     const params = this.R.JointData.revolute({ x: 0, y: 0, z: 0 }, { x: local.x, y: local.y, z: local.z }, { x: 0, y: 1, z: 0 });
+    void q;
     const joint = this.world.createImpulseJoint(params, anchorBody, body, true);
     joint.setLimits(minAngle, maxAngle);
     joint.configureMotorModel(this.R.MotorModel.ForceBased);

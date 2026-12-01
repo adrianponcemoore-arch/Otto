@@ -68,7 +68,7 @@ export const MATS = {
   // ---------------------------------------------------------------- other zones
   vct:           { tex: 'vct', color: lin(2.0, 2.0, 2.0), desat: 0.65, roughness: 0.6, reflect: 0.22, macro: [0.12, 0.35, 0.3, 0.5] },
   linoleum:      { tex: 'linoleum', color: lin(0.78, 0.74, 0.7), desat: 0.55, roughness: 0.55, reflect: 0.2, macro: [0.2, 0.35, 0.35, 0.9] },
-  pool_tile:     { tex: 'pool_tile', color: lin(1.1, 1.12, 1.12), desat: 0.4, roughness: 0.32, reflect: 0.4, macro: [0.1, 0.25, 0.4, 0.75] },
+  pool_tile:     { tex: 'pool_tile', color: lin(1.0, 1.1, 1.16), desat: 0.55, roughness: 0.32, reflect: 0.4, macro: [0.1, 0.25, 0.4, 0.75] },
   pool_floor:    { tex: 'pool_tile', color: lin(1.0, 1.05, 1.08), desat: 0.35, roughness: 0.4, reflect: 0.25, puddle: 0.7, macro: [0.18, 0.3, 0.25, 1.0] },
   deck_tile:     { tex: 'deck_tile', color: lin(2.6, 2.65, 2.7), desat: 0.85, roughness: 0.45, reflect: 0.3, puddle: 0.45, macro: [0.15, 0.3, 0.3, 0.8] },
   concrete_floor:{ tex: 'concrete_floor', color: lin(2.7, 2.65, 2.55), roughness: 0.9, macro: [0.25, 0.3, 0.12, 0.9], puddle: 0.25, normalScale: 1.2 },

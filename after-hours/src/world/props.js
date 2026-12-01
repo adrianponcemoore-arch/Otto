@@ -25,13 +25,13 @@ const BUILD = {
     // star base: 5 tapered legs + casters
     for (let i = 0; i < 5; i++) {
       const a = (i / 5) * Math.PI * 2;
-      const leg = bevelBox(0.3, 0.035, 0.05, 0.012, 2);
+      const leg = bevelBox(0.3, 0.035, 0.05, 0.012, 1);
       const pos = leg.attributes.position;
       for (let k = 0; k < pos.count; k++) { const x = pos.getX(k); const t = (x + 0.15) / 0.3; pos.setY(k, pos.getY(k) * (1 - t * 0.4) - t * 0.03); pos.setZ(k, pos.getZ(k) * (1 - t * 0.35)); }
       leg.computeVertexNormals();
       add('plastic_black', tx(leg, [Math.cos(a) * 0.15, 0.1, Math.sin(a) * 0.15], -a));
       const wx = Math.cos(a) * 0.31, wz = Math.sin(a) * 0.31;
-      add('plastic_black', tx(cylinder(0.024, 0.024, 0.022, 10), [wx, 0.026, wz], -a + Math.PI / 2, 0, Math.PI / 2));
+      add('plastic_black', tx(cylinder(0.024, 0.024, 0.022, 8), [wx, 0.026, wz], -a + Math.PI / 2, 0, Math.PI / 2));
       add('plastic_black', tx(bevelBox(0.03, 0.035, 0.02, 0.006, 1), [wx, 0.055, wz], -a));
     }
     add('plastic_black', tx(cylinder(0.04, 0.05, 0.06, 14), [0, 0.11, 0]));
@@ -39,16 +39,16 @@ const BUILD = {
     add('plastic_black', tx(cylinder(0.034, 0.034, 0.1, 14), [0, 0.2, 0]));
     add('plastic_black', tx(bevelBox(0.22, 0.04, 0.22, 0.01, 1), [0, 0.42, 0]));
     // seat cushion with rounded edges + shell
-    add('chair_fabric', tx(bevelBox(0.49, 0.075, 0.47, 0.032, 3), [0, 0.485, 0.01]));
+    add('chair_fabric', tx(bevelBox(0.49, 0.075, 0.47, 0.032, 2), [0, 0.485, 0.01]));
     add('plastic_black', tx(bevelBox(0.47, 0.02, 0.45, 0.01, 1), [0, 0.443, 0.01]));
     // back support bar + backrest
     add('plastic_black', tx(bevelBox(0.06, 0.38, 0.03, 0.01, 1), [0, 0.62, 0.25], 0, -0.12));
-    add('chair_fabric', tx(bevelBox(0.45, 0.5, 0.07, 0.03, 3), [0, 0.88, 0.28], 0, -0.12));
+    add('chair_fabric', tx(bevelBox(0.45, 0.5, 0.07, 0.03, 2), [0, 0.88, 0.28], 0, -0.12));
     add('plastic_black', tx(bevelBox(0.43, 0.48, 0.02, 0.012, 1), [0, 0.88, 0.32], 0, -0.12));
     // armrests
     for (const s of [-1, 1]) {
       add('plastic_black', tx(bevelBox(0.03, 0.22, 0.05, 0.008, 1), [s * 0.25, 0.56, 0.04]));
-      add('plastic_black', tx(bevelBox(0.06, 0.028, 0.25, 0.012, 2), [s * 0.25, 0.68, 0.02]));
+      add('plastic_black', tx(bevelBox(0.06, 0.028, 0.25, 0.012, 1), [s * 0.25, 0.68, 0.02]));
     }
     return { parts: finish(parts), shapes: [{ half: [0.25, 0.06, 0.24], offset: [0, 0.48, 0] }, { half: [0.23, 0.25, 0.04], offset: [0, 0.86, 0.28] }, { half: [0.3, 0.06, 0.3], offset: [0, 0.07, 0] }, { half: [0.03, 0.18, 0.03], offset: [0, 0.27, 0] }], mass: 13 };
   },
@@ -117,12 +117,12 @@ const BUILD = {
     base.computeVertexNormals();
     add('plastic_beige', tx(base, [0, 0.014, 0]));
     const keys = [];
-    const kb = bevelBox(0.0165, 0.009, 0.0165, 0.003, 1);
+    const kb = box(0.0165, 0.009, 0.0165, 'py px nx pz nz');
     for (let r = 0; r < 5; r++) for (let c = 0; c < 15; c++) {
       if (r === 4 && c > 3 && c < 10) continue;
       keys.push(tx(kb.clone(), [-0.205 + c * 0.0195, 0.031 + (2 - r) * 0.0016 + 0.004, -0.055 + r * 0.0195]));
     }
-    keys.push(tx(bevelBox(0.115, 0.009, 0.0165, 0.003, 1), [-0.12, 0.033, -0.055 + 4 * 0.0195]));
+    keys.push(tx(box(0.115, 0.009, 0.0165, 'py px nx pz nz'), [-0.12, 0.033, -0.055 + 4 * 0.0195]));
     for (let r = 0; r < 5; r++) for (let c = 0; c < 4; c++) keys.push(tx(kb.clone(), [0.13 + c * 0.0195, 0.035, -0.055 + r * 0.0195]));
     for (const k of keys) add('plastic_beige', k);
     return { parts: finish(parts), shapes: [{ half: [0.23, 0.02, 0.085], offset: [0, 0.02, 0] }], mass: 1.1 };
@@ -137,7 +137,7 @@ const BUILD = {
     add('plastic_grey', tx(base, [0, 0.03, 0]));
     add('plastic_grey', tx(bevelBox(0.21, 0.035, 0.052, 0.016, 3), [-0.025, 0.075, -0.05]));
     for (const s of [-1, 1]) add('plastic_grey', tx(bevelBox(0.055, 0.03, 0.06, 0.014, 2), [-0.025 + s * 0.08, 0.06, -0.05]));
-    for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) add('plastic_black', tx(bevelBox(0.018, 0.006, 0.014, 0.002, 1), [0.03 + c * 0.024, 0.045 - r * 0.006, 0.02 + r * 0.02], 0, 0.28));
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 3; c++) add('plastic_black', tx(box(0.018, 0.006, 0.014, 'py pz nz px nx'), [0.03 + c * 0.024, 0.045 - r * 0.006, 0.02 + r * 0.02], 0, 0.28));
     add('plastic_black', tx(tube([[-0.11, 0.06, -0.05], [-0.13, 0.03, 0.0], [-0.12, 0.01, 0.06], [-0.09, 0.012, 0.09]], 0.004, 5), [0, 0, 0]));
     return { parts: finish(parts), shapes: [{ half: [0.1, 0.04, 0.11], offset: [0, 0.04, 0] }], mass: 1.2 };
   },

@@ -10,7 +10,7 @@ import { RNG } from '../../core/rng.js';
 export const DOOR_W = 0.915, DOOR_H = 2.03;
 export const FLUOR = [0.958, 1.03, 0.824];      // ~4100K triphosphor fluorescent, slightly green
 export const SODIUM = [1.55, 0.86, 0.28];      // high-pressure sodium ~2100K
-export const METAL_HALIDE = [0.88, 1.0, 1.12];  // cool, pale blue-white
+export const METAL_HALIDE = [0.72, 0.98, 1.32];  // aged metal halide over white tile: pale blue
 
 /**
  * Inward-facing wall run with openings.

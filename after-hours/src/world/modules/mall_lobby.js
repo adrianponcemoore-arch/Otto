@@ -92,8 +92,8 @@ export function buildFoodcourt(sb) {
   let id = 0;
   for (let x = 3; x < W; x += 5) for (let z = 3; z < D; z += 4.5) {
     if (z > 11.5 && z < 18.5 && wells.some(([a, , b]) => x > a && x < b)) continue;
-    const on = ((x + z * 3) % 7) < 2.6;
-    const f = downlight(sb, x, H, z, on ? 'on' : 'off', id, 1100);
+    const on = ((x + z * 3) % 7) < 3.6;
+    const f = downlight(sb, x, H, z, on ? 'on' : 'off', id, 1700);
     if (on) id++;
     sb.fixtures.push(f);
   }

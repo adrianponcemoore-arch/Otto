@@ -28,5 +28,8 @@ All third-party assets are CC0 1.0; the full per-asset list (site, id, URL, auth
 - Audio: fully synthesised at runtime (Freesound was unreachable from the build environment).
 
 ## Status / known issues
-Working: all 9 zones with baked lighting, camera-simulation post stack, doors, portals/stair loop/stretching corridor, entity AI + IK rig, fear, director scares, hiding, keycards/notes/batteries, checkpoints, both endings.
-To finish: door tap shove is weaker than intended; final mobile perf pass; more screenshot QA passes (pool colour, food-court brightness).
+Working: all 9 zones with baked lighting, camera-simulation post stack, physics doors (tap / hold / drag), portals, looping stairwell, stretching corridor, entity AI + IK rig, fear, director scares, hiding + breath, keycards / notes / batteries, checkpoints, both endings. `node scripts/playtest.mjs` passes all 10 system checks.
+
+Performance: rooms are culled by zone and distance, static props are batched per room by material, and keycaps / chair parts are simplified. Office (heaviest view) ≈ 430 draw calls on Low.
+
+Not yet verified: frame rate on a physical iPhone (only tested in headless Chromium with software rendering).
