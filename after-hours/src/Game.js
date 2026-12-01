@@ -76,6 +76,7 @@ export class Game {
 
     this.input = new Input(this.canvas);
     this.input.noLock = this.params.has('qa') || this.params.has('nolock');
+    this.input.onLockFallback = () => { if (this.ui) this.ui.toast('this page blocks mouse lock — hold the RIGHT mouse button and drag to look', 7000); };
     try { this.input.sensitivity = parseFloat(localStorage.getItem('ah.sens') || '1'); } catch { /* ignore */ }
 
     this._setStatus('loading textures', 0.02);
@@ -551,6 +552,9 @@ export class Game {
     document.getElementById('load-progress').classList.add('hidden');
     btn.classList.remove('hidden');
     document.getElementById('ci-sub').classList.remove('hidden');
+    // embedded in another page (Google Sites etc.): offer the game in its own tab
+    let framed = false; try { framed = window.self !== window.top; } catch { framed = true; }
+    if (framed) { const a = document.getElementById('popout'); a.href = location.href; a.classList.remove('hidden'); }
     // every few seconds the label is, for a frame, not what it says
     let glitchT;
     const glitch = () => {
@@ -606,7 +610,7 @@ export class Game {
     this.objective.show();
     setTimeout(() => {
       if (this.dead || this.ending) return;
-      this.ui.toast(IS_TOUCH ? 'left side: move  ·  right side: look  ·  ✋ use' : 'WASD move  ·  E use  ·  F flashlight  ·  SPACE hold breath', 5200);
+      this.ui.toast(IS_TOUCH ? 'left side: move  ·  right side: look  ·  ✋ use' : this.input.lockFallback ? 'WASD move  ·  hold RIGHT mouse + drag to look  ·  E use  ·  F flashlight' : 'WASD move  ·  E use  ·  F flashlight  ·  SPACE hold breath', 5200);
     }, 4200);
   }
 

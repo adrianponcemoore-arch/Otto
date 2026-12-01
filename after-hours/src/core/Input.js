@@ -22,6 +22,8 @@ export class Input {
     this._stick = { id: null, ox: 0, oy: 0, x: 0, y: 0, lastTap: 0 };
     this._look = { id: null, x: 0, y: 0 };
     this.pointerLocked = false;
+    this.lockFallback = false;   // pointer lock blocked (e.g. embedded in another site): hold right mouse to look
+    this.onLockFallback = null;
     this._bindDesktop();
     if (this.touchMode) this._bindTouch();
   }
@@ -51,14 +53,19 @@ export class Input {
 
     this.canvas.addEventListener('mousedown', (e) => {
       if (this.touchMode) return;
-      if (!this.pointerLocked && this.enabled) { this.requestLock(); return; }
+      if (e.button === 2) { this._dragLook = true; return; }
+      if (!this.pointerLocked && this.enabled && !this.lockFallback) { this.requestLock(); return; }
       if (e.button === 0 && this.enabled) { s.interactDown = true; s.interactPressed = true; }
     });
     window.addEventListener('mouseup', (e) => {
+      if (e.button === 2) this._dragLook = false;
       if (e.button === 0 && s.interactDown && !this.keys.has('KeyE')) { s.interactDown = false; s.interactReleased = true; }
     });
+    this.canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    document.addEventListener('pointerlockerror', () => this._enableDragLook());
     document.addEventListener('mousemove', (e) => {
-      if (!this.pointerLocked || !this.enabled) return;
+      if (!this.enabled) return;
+      if (!this.pointerLocked && !(this.lockFallback && (this._dragLook || (e.buttons & 2)))) return;
       // clamp absurd spikes some browsers emit on lock
       const dx = Math.max(-300, Math.min(300, e.movementX));
       const dy = Math.max(-300, Math.min(300, e.movementY));
@@ -73,11 +80,21 @@ export class Input {
 
   requestLock() {
     // (noLock: headless QA — pointer lock there makes Chromium's memory balloon)
-    if (this.touchMode || this.noLock) return;
+    if (this.touchMode || this.noLock || this.lockFallback) return;
+    if (!this.canvas.requestPointerLock) { this._enableDragLook(); return; }
+    // inside a page that forbids pointer lock (sandboxed embed) → drag-to-look instead
+    try { if (document.featurePolicy && document.featurePolicy.allowsFeature && !document.featurePolicy.allowsFeature('pointer-lock')) { this._enableDragLook(); return; } } catch { /* ignore */ }
+    const fail = () => this._enableDragLook();
     try {
       const p = this.canvas.requestPointerLock({ unadjustedMovement: true });
-      if (p && p.catch) p.catch(() => { try { const q = this.canvas.requestPointerLock(); if (q && q.catch) q.catch(() => {}); } catch { /* ignore */ } });
-    } catch { try { this.canvas.requestPointerLock(); } catch { /* ignore */ } }
+      if (p && p.catch) p.catch(() => { try { const q = this.canvas.requestPointerLock(); if (q && q.catch) q.catch(fail); } catch { fail(); } });
+    } catch { try { this.canvas.requestPointerLock(); } catch { fail(); } }
+  }
+
+  _enableDragLook() {
+    if (this.lockFallback || this.touchMode) return;
+    this.lockFallback = true;
+    if (this.onLockFallback) this.onLockFallback();
   }
   exitLock() { if (document.pointerLockElement) document.exitPointerLock(); }
 

@@ -162,6 +162,11 @@ canvas#view { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 10
 }
 #skip:hover, #skip:active { color: #fff; border-color: rgba(255,255,255,0.5); }
 
+/* ---------- embedded (e.g. Google Sites): offer a full-screen tab ---------- */
+.popout { display: inline-block; margin-top: 14px; font-family: "Courier New", Courier, monospace; font-size: 11px; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(220,214,200,0.6); text-decoration: none; border-bottom: 1px solid rgba(220,214,200,0.25); padding: 4px 2px; }
+.popout:hover, .popout:active { color: #fff; border-color: rgba(255,255,255,0.6); }
+.popout.hidden { display: none; }
+
 /* ---------- rotate ---------- */
 #rotate { display: none; position: fixed; inset: 0; z-index: 100; background: #000; color: #bbb; align-items: center; justify-content: center; text-align: center; font-size: 15px; letter-spacing: 0.2em; line-height: 2; }
 #rotate span { font-size: 11px; color: #666; letter-spacing: 0.15em; }
