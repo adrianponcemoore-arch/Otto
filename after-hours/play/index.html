@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+<meta name="theme-color" content="#000000" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="After Hours" />
+<meta name="format-detection" content="telephone=no" />
+<title>AFTER HOURS</title>
+  <script type="module" crossorigin src="./assets/index-Cv3q_f46.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BdWCrLEW.css">
+</head>
+<body>
+<canvas id="view" aria-label="Game view"></canvas>
+
+<!-- camera overlays -->
+<div id="vhs" class="hidden" aria-hidden="true">
+  <div class="vhs-rec"><span class="dot"></span>REC</div>
+  <div class="vhs-play">PLAY ▶</div>
+  <div class="vhs-time" id="vhs-time">03:17:42 AM</div>
+  <div class="vhs-date" id="vhs-date">NOV. 14 1997</div>
+</div>
+
+<!-- diegetic-minimal HUD -->
+<div id="hud" aria-hidden="true">
+  <div id="reticle"></div>
+  <div id="prompt"></div>
+  <div id="battery" class="hidden"><div class="cell"><div class="fill"></div></div></div>
+  <div id="breath" class="hidden"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16" class="track"/><circle cx="20" cy="20" r="16" class="bar" id="breath-bar"/></svg></div>
+  <div id="toast"></div>
+  <div id="slats" class="hidden"></div>
+</div>
+
+<!-- touch controls -->
+<div id="touch" class="hidden">
+  <div id="look-zone"></div>
+  <div id="stick-zone"><div id="stick-base"><div id="stick-knob"></div></div><div id="stick-hint">double-tap to run</div></div>
+  <div id="tbuttons">
+    <button class="tb" id="tb-interact" aria-label="Interact">✋</button>
+    <button class="tb" id="tb-breath" aria-label="Hold breath">◯</button>
+    <button class="tb" id="tb-crouch" aria-label="Crouch">⤓</button>
+    <button class="tb" id="tb-light" aria-label="Flashlight">◐</button>
+  </div>
+  <div id="ttop">
+    <button class="tsmall" id="tb-notes" aria-label="Notes">≡</button>
+    <button class="tsmall" id="tb-pause" aria-label="Pause">❚❚</button>
+  </div>
+</div>
+
+<!-- notes overlay -->
+<div id="notes" class="hidden">
+  <div id="paper"><div id="paper-body"></div></div>
+  <div id="notes-list"></div>
+  <div class="notes-hint" id="notes-hint">TAB / tap to close</div>
+</div>
+
+<!-- start screen -->
+<div id="start">
+  <div class="start-inner">
+    <div class="warn">HEADPHONES RECOMMENDED.<br/>PLAY IN THE DARK.</div>
+    <h1 class="title">AFTER HOURS</h1>
+    <div class="clock" id="start-clock">03:17 AM</div>
+    <div class="progress" id="load-progress"><div class="bar" id="load-bar"></div></div>
+    <div class="status" id="load-status">loading…</div>
+    <div class="tap hidden" id="tap-start">Tap to clock in.</div>
+    <div class="controls-help" id="controls-help">
+      WASD move · mouse look · SHIFT run · C / CTRL crouch · F flashlight<br/>
+      E interact (tap = fast, hold = slow) · SPACE hold breath · TAB notes · ESC pause
+    </div>
+  </div>
+</div>
+
+<!-- pause -->
+<div id="pause" class="hidden">
+  <div class="panel">
+    <h2>PAUSED</h2>
+    <label>Quality
+      <select id="opt-quality">
+        <option value="low">Low</option><option value="medium">Medium</option>
+        <option value="high">High</option><option value="ultra">Ultra</option>
+      </select>
+    </label>
+    <label>Look sensitivity <input type="range" id="opt-sens" min="0.2" max="3" step="0.05" value="1" /></label>
+    <label>Volume <input type="range" id="opt-vol" min="0" max="1" step="0.01" value="0.9" /></label>
+    <label class="row">VHS found-footage mode <input type="checkbox" id="opt-vhs" /></label>
+    <label class="row">Invert look Y <input type="checkbox" id="opt-invert" /></label>
+    <div class="seed" id="seed-label"></div>
+    <button id="btn-resume">Resume</button>
+    <button id="btn-restart" class="secondary">Restart from checkpoint</button>
+  </div>
+</div>
+
+<!-- death / ending cards -->
+<div id="card" class="hidden"><div class="card-time" id="card-time"></div><div class="card-text" id="card-text"></div><div class="card-sub" id="card-sub"></div></div>
+<div id="fade"></div>
+
+<!-- rotate prompt -->
+<div id="rotate"><div>Rotate your phone.<br/><span>AFTER HOURS is played in landscape.</span></div></div>
+
+</body>
+</html>

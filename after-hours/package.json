@@ -3,14 +3,15 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "AFTER HOURS — a first-person psychological horror game in an endless empty office building.",
+  "description": "AFTER HOURS \u2014 a first-person psychological horror game in an endless empty office building.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
     "assets": "node scripts/fetch-assets.mjs",
     "shots": "node scripts/screenshots.mjs",
-    "bake": "node scripts/bake.mjs"
+    "bake": "node scripts/bake.mjs",
+    "build:play": "VITE_ASSET_BASE=../public/assets/ VITE_BASIS_PATH=../public/basis/ vite build --outDir play --emptyOutDir --config vite.play.config.js"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",

@@ -5,7 +5,9 @@ import * as THREE from 'three';
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 
-const BASE = './assets/';
+// asset locations can be overridden at build time (the hosted play/ build reuses ../public/)
+const BASE = import.meta.env.VITE_ASSET_BASE || './assets/';
+const BASIS = import.meta.env.VITE_BASIS_PATH || './basis/';
 
 export class Assets {
   constructor(renderer, quality) {
@@ -16,7 +18,7 @@ export class Assets {
     this.env = {};
     this.bakes = {};
     this.manifest = null;
-    this.ktx2 = new KTX2Loader().setTranscoderPath('./basis/').detectSupport(renderer);
+    this.ktx2 = new KTX2Loader().setTranscoderPath(BASIS).detectSupport(renderer);
     this.hdrLoader = new HDRLoader();
     this.texLoader = new THREE.TextureLoader();
     this.pmrem = new THREE.PMREMGenerator(renderer);
