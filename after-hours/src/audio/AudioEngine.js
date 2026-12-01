@@ -11,8 +11,10 @@
 //    idling engine, dripping tap, muffled mall music
 
 import * as THREE from 'three';
+import * as SY from './synth.js';
 
 const SR_HINT = 44100;
+const MAX_VOICES = 40;
 
 function rnd(a = -1, b = 1) { return a + Math.random() * (b - a); }
 
@@ -29,17 +31,18 @@ export class AudioEngine {
     this.fear = 0;
     this.exertion = 0;
     this.lastBreath = 0;
+    this.voices = 0;
   }
 
-  /** Must be called from a user gesture (iOS). */
-  async unlock() {
-    if (this.ctx) { if (this.ctx.state !== 'running') await this.ctx.resume(); return; }
+  /** Build the context + synthesise every sound. Safe before any gesture (the
+   *  context just stays suspended), so it runs during the loading screen. */
+  prepare() {
+    if (this.ctx) return;
+    // iOS 16.4+: play through the silent switch like a game/video, not as a "ringer" sound
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch { /* ignore */ }
     const AC = window.AudioContext || window.webkitAudioContext;
     this.ctx = new AC({ latencyHint: 'interactive' });
     const c = this.ctx;
-    // iOS: play a silent buffer inside the gesture
-    const sil = c.createBuffer(1, 1, c.sampleRate); const s = c.createBufferSource(); s.buffer = sil; s.connect(c.destination); s.start(0);
-    if (c.state !== 'running') await c.resume();
     this.sr = c.sampleRate;
     this.master = c.createGain(); this.master.gain.value = this.volume;
     const comp = c.createDynamicsCompressor(); comp.threshold.value = -14; comp.knee.value = 10; comp.ratio.value = 3; comp.attack.value = 0.004; comp.release.value = 0.25;
@@ -59,6 +62,15 @@ export class AudioEngine {
     this._synthAll();
     this._startBeds();
     this.ready = true;
+  }
+
+  /** Must be called from a user gesture (iOS). */
+  async unlock() {
+    if (!this.ctx) this.prepare();
+    const c = this.ctx;
+    // iOS: play a silent buffer inside the gesture
+    const sil = c.createBuffer(1, 1, c.sampleRate); const s = c.createBufferSource(); s.buffer = sil; s.connect(c.destination); s.start(0);
+    if (c.state !== 'running') { try { await c.resume(); } catch { /* ignore */ } }
   }
 
   setVolume(v) { this.volume = v; if (this.master) this.master.gain.setTargetAtTime(v, this.ctx.currentTime, 0.05); }
@@ -96,48 +108,13 @@ export class AudioEngine {
   _synthAll() {
     const B = this.buffers;
     const mk = (name, n, fn) => { B[name] = []; for (let i = 0; i < n; i++) B[name].push(fn(i)); };
-    // ---- footsteps: heel + toe transients through surface-specific filtering
-    const step = (surface, i) => this._buf(0.32, (d, sr) => {
-      const seed = Math.random();
-      let lp = 0, lp2 = 0, bp1 = 0, bp2 = 0;
-      const cfg = {
-        carpet: { thump: 0.9, click: 0.0, grit: 0.15, lpf: 900, decay: 0.05 },
-        vct: { thump: 0.6, click: 0.55, grit: 0.25, lpf: 4500, decay: 0.05 },
-        tile: { thump: 0.5, click: 0.9, grit: 0.2, lpf: 7000, decay: 0.07 },
-        marble: { thump: 0.45, click: 1.0, grit: 0.1, lpf: 8000, decay: 0.08 },
-        concrete: { thump: 0.7, click: 0.45, grit: 0.7, lpf: 5000, decay: 0.06 },
-        linoleum: { thump: 0.6, click: 0.5, grit: 0.2, lpf: 4000, decay: 0.05 },
-        water: { thump: 0.5, click: 0.2, grit: 0.0, lpf: 3000, decay: 0.12, splash: 1 },
-      }[surface];
-      const heel = 0.0, toe = 0.07 + seed * 0.04;
-      const kLP = Math.exp(-2 * Math.PI * cfg.lpf / sr), kThump = Math.exp(-2 * Math.PI * 180 / sr);
-      for (let j = 0; j < d.length; j++) {
-        const t = j / sr;
-        const n = Math.random() * 2 - 1;
-        let e = 0;
-        for (const [t0, a] of [[heel, 1], [toe, 0.6]]) { if (t >= t0) e += a * Math.exp(-(t - t0) / cfg.decay); }
-        lp = lp * kLP + n * (1 - kLP);
-        lp2 = lp2 * kThump + n * (1 - kThump);
-        const click = (n - lp) * cfg.click * Math.exp(-(t - heel) / 0.012) * (t >= heel ? 1 : 0);
-        const grit = n * cfg.grit * e * 0.5 * (0.5 + 0.5 * Math.sin(t * 3000 * (1 + seed)));
-        let s = lp2 * cfg.thump * e * 6 + lp * e * 0.6 + click * 0.8 + grit * 0.4;
-        if (cfg.splash) { bp1 += (n - bp1) * 0.3; bp2 += (bp1 - bp2) * 0.3; s += bp2 * Math.exp(-t / 0.09) * Math.sin(t * (900 + 600 * Math.sin(t * 40))) * 2.2; }
-        d[j] = s * 0.55;
-      }
-    });
-    for (const s of ['carpet', 'vct', 'tile', 'marble', 'concrete', 'linoleum', 'water']) mk('step_' + s, 6, (i) => step(s, i));
-    // ---- entity: heavy, slightly wrong steps (two-part impact, creak)
-    mk('estep', 4, () => this._buf(0.7, (d, sr) => {
-      let lp = 0; const k = Math.exp(-2 * Math.PI * 140 / sr);
-      const delay = 0.05 + Math.random() * 0.04;
-      for (let j = 0; j < d.length; j++) {
-        const t = j / sr; const n = Math.random() * 2 - 1;
-        lp = lp * k + n * (1 - k);
-        const e = Math.exp(-t / 0.09) + 0.7 * (t > delay ? Math.exp(-(t - delay) / 0.12) : 0);
-        const creak = t > 0.12 && t < 0.5 ? Math.sin(2 * Math.PI * (310 + 40 * Math.sin(t * 23)) * t) * 0.05 * Math.sin(Math.PI * (t - 0.12) / 0.38) * (n * 0.5 + 0.5) : 0;
-        d[j] = lp * e * 9 + Math.sin(2 * Math.PI * 48 * t) * Math.exp(-t / 0.15) * 0.5 + creak;
-      }
-    }));
+    // ---- footsteps / cloth / entity (physical models in synth.js)
+    for (const s of ['carpet', 'vct', 'tile', 'marble', 'concrete', 'linoleum', 'water']) mk('step_' + s, 6, () => this._buf(s === 'water' ? 0.45 : 0.36, SY.footstep(s)));
+    mk('cloth', 4, () => this._buf(0.28, SY.cloth()));
+    mk('estep', 5, () => this._buf(0.8, SY.entityStep()));
+    mk('growl', 3, () => this._buf(2.2, SY.growl()));
+    B.inhale = [this._buf(2.8, SY.inhale())];
+    B.boom = [this._buf(3.2, SY.boom())];
     // ---- wet clicking: rapid resonant clicks (tongue / joints)
     mk('click', 4, () => this._buf(0.9, (d, sr) => {
       const clicks = []; let t0 = 0;
@@ -160,26 +137,14 @@ export class AudioEngine {
       }
     }));
     // ---- doors
-    B.creak = [this._buf(1.4, (d, sr) => {
-      let ph = 0;
-      for (let j = 0; j < d.length; j++) {
-        const t = j / sr;
-        const f = 220 + 160 * Math.sin(t * 2.2) + 60 * Math.sin(t * 9.7);
-        ph += 2 * Math.PI * f / sr;
-        const stick = (Math.sin(ph) > 0.2 ? 1 : -0.3) * (0.4 + 0.6 * Math.abs(Math.sin(t * 37)));
-        const env = Math.sin(Math.PI * t / 1.4);
-        d[j] = (stick * 0.06 + (Math.random() - 0.5) * 0.02) * env;
-      }
-    })];
-    B.slam = [this._buf(1.2, (d, sr) => {
-      let lp = 0; const k = Math.exp(-2 * Math.PI * 400 / sr);
-      for (let j = 0; j < d.length; j++) {
-        const t = j / sr; const n = Math.random() * 2 - 1; lp = lp * k + n * (1 - k);
-        d[j] = (lp * 8 * Math.exp(-t / 0.08) + Math.sin(2 * Math.PI * 70 * t) * Math.exp(-t / 0.2) * 0.8 + n * Math.exp(-t / 0.01) * 0.6 + Math.sin(2 * Math.PI * 1800 * t) * Math.exp(-t / 0.05) * 0.08);
-      }
-    })];
-    B.latch = [this._buf(0.25, (d, sr) => { for (let j = 0; j < d.length; j++) { const t = j / sr; d[j] = (Math.random() - 0.5) * Math.exp(-t / 0.006) * 0.8 + Math.sin(2 * Math.PI * 2400 * t) * Math.exp(-t / 0.02) * 0.2 + (t > 0.06 ? (Math.random() - 0.5) * Math.exp(-(t - 0.06) / 0.004) * 0.5 : 0); } })];
-    B.rattle = [this._buf(0.6, (d, sr) => { for (let j = 0; j < d.length; j++) { const t = j / sr; const c = Math.floor(t * 22); const tt = t - c / 22; d[j] = ((Math.random() - 0.5) * Math.exp(-tt / 0.004) * 0.9 + Math.sin(2 * Math.PI * 1300 * tt) * Math.exp(-tt / 0.01) * 0.2) * (t < 0.5 ? 1 : 0); } })];
+    mk('creak', 3, () => this._buf(1.6, SY.creak()));
+    mk('slam', 3, () => this._buf(1.4, SY.slam()));
+    mk('latch', 3, () => this._buf(0.3, SY.latch()));
+    mk('rattle', 2, () => this._buf(0.75, SY.rattle()));
+    // ---- small objects
+    mk('card', 2, () => this._buf(0.25, SY.card()));
+    mk('paper', 2, () => this._buf(0.6, SY.paper()));
+    mk('switch', 2, () => this._buf(0.14, SY.switchClick()));
     // ---- breathing (inhale / exhale) at three intensities
     const breath = (inhale, intensity) => this._buf(inhale ? 1.0 + 0.6 * (1 - intensity) : 1.2 + 0.6 * (1 - intensity), (d, sr) => {
       let b1 = 0, b2 = 0, b3 = 0;
@@ -197,19 +162,13 @@ export class AudioEngine {
     B.breathIn = [breath(true, 0.2), breath(true, 0.55), breath(true, 1)];
     B.breathOut = [breath(false, 0.2), breath(false, 0.55), breath(false, 1)];
     B.gasp = [this._buf(0.9, (d, sr) => { let b1 = 0; for (let j = 0; j < d.length; j++) { const t = j / sr; const n = Math.random() * 2 - 1; b1 += (n - b1) * 0.25; const env = t < 0.08 ? t / 0.08 : Math.exp(-(t - 0.08) / 0.25); d[j] = (b1 * 1.2 + Math.sin(2 * Math.PI * (180 + 120 * Math.exp(-t * 6)) * t) * 0.15) * env; } })];
-    B.heart = [this._buf(0.6, (d, sr) => {
-      for (let j = 0; j < d.length; j++) {
-        const t = j / sr;
-        const beat = (t0, a) => (t >= t0 ? Math.sin(2 * Math.PI * (55 - (t - t0) * 40) * (t - t0)) * Math.exp(-(t - t0) / 0.07) * a : 0);
-        d[j] = (beat(0, 1) + beat(0.17, 0.65)) * 0.9;
-      }
-    })];
+    mk('heart', 2, () => this._buf(0.75, SY.heart()));
     // ---- environment
     B.drip = [0, 1, 2, 3].map(() => this._buf(0.25, (d, sr) => {
       const f0 = 900 + Math.random() * 900;
       for (let j = 0; j < d.length; j++) { const t = j / sr; const f = f0 * (1 + t * 9); d[j] = Math.sin(2 * Math.PI * f * t) * Math.exp(-t / 0.035) * 0.6 + (Math.random() - 0.5) * Math.exp(-t / 0.002) * 0.3; }
     }));
-    B.zap = [this._buf(0.5, (d, sr) => { for (let j = 0; j < d.length; j++) { const t = j / sr; d[j] = ((Math.random() - 0.5) * (Math.sin(2 * Math.PI * 120 * t) > 0 ? 1 : 0.2) * Math.exp(-t / 0.15) * 0.7 + Math.sin(2 * Math.PI * 120 * t) * Math.exp(-t / 0.3) * 0.3); } })];
+    mk('zap', 2, () => this._buf(0.6, SY.zap()));
     B.tick = [this._buf(0.05, (d, sr) => { for (let j = 0; j < d.length; j++) { const t = j / sr; d[j] = (Math.random() - 0.5) * Math.exp(-t / 0.003); } })];
     B.ding = [this._buf(2.5, (d, sr) => { for (let j = 0; j < d.length; j++) { const t = j / sr; const a = Math.sin(2 * Math.PI * 1047 * t) * Math.exp(-t / 0.7) + Math.sin(2 * Math.PI * 1047 * 2.76 * t) * Math.exp(-t / 0.2) * 0.3; const b = t > 0.45 ? Math.sin(2 * Math.PI * 830 * (t - 0.45)) * Math.exp(-(t - 0.45) / 0.8) + Math.sin(2 * Math.PI * 830 * 2.76 * (t - 0.45)) * Math.exp(-(t - 0.45) / 0.2) * 0.3 : 0; d[j] = (a + b) * 0.3; } })];
     B.cart = [this._buf(5, (d, sr) => { let lp = 0; const k = Math.exp(-2 * Math.PI * 120 / sr); for (let j = 0; j < d.length; j++) { const t = j / sr; const n = Math.random() * 2 - 1; lp = lp * k + n * (1 - k); const sq = Math.sin(2 * Math.PI * (1400 + 300 * Math.sin(t * 5)) * t) * (Math.sin(t * 11) > 0.7 ? 0.04 : 0); const env = Math.sin(Math.PI * t / 5); d[j] = (lp * 4 * (0.7 + 0.3 * Math.sin(2 * Math.PI * 6 * t)) + sq) * env; } })];
@@ -269,10 +228,10 @@ export class AudioEngine {
   }
 
   // ------------------------------------------------------------------ playback
-  _panner(pos, ref = 1.5, rolloff = 1.2) {
+  _panner(pos, ref = 1.5, rolloff = 1.2, cheap = false) {
     const c = this.ctx;
     const p = c.createPanner();
-    p.panningModel = 'HRTF'; p.distanceModel = 'inverse';
+    p.panningModel = cheap ? 'equalpower' : 'HRTF'; p.distanceModel = 'inverse';
     p.refDistance = ref; p.rolloffFactor = rolloff; p.maxDistance = 200;
     if (p.positionX) { p.positionX.value = pos.x; p.positionY.value = pos.y; p.positionZ.value = pos.z; }
     else p.setPosition(pos.x, pos.y, pos.z);
@@ -284,17 +243,24 @@ export class AudioEngine {
     if (!this.ready) return null;
     const list = this.buffers[name];
     if (!list) return null;
+    // voice cap: drop minor one-shots when the mix is already busy
+    if (this.voices >= MAX_VOICES && !opts.important) return null;
     const buf = Array.isArray(list) ? list[Math.floor(Math.random() * list.length)] : list;
     const c = this.ctx;
     const src = c.createBufferSource(); src.buffer = buf;
     src.playbackRate.value = (opts.rate || 1) * (opts.jitter ? 1 + rnd(-opts.jitter, opts.jitter) : 1);
     const g = c.createGain(); g.gain.value = opts.gain !== undefined ? opts.gain : 1;
     src.connect(g);
-    let out = g;
-    if (opts.pos) { const p = this._panner(opts.pos, opts.ref, opts.rolloff); g.connect(p); out = p; }
+    let out = g, pan = null;
+    if (opts.pos) { pan = this._panner(opts.pos, opts.ref, opts.rolloff, opts.cheap); g.connect(pan); out = pan; }
     out.connect(this.dry);
     const ws = c.createGain(); ws.gain.value = opts.wet !== undefined ? opts.wet : 0.35; out.connect(ws); ws.connect(this.wet);
-    if (opts.lowpass) { /* reserved */ }
+    this.voices++;
+    // tear the chain down as soon as it finishes (WebKit keeps undisconnected panners alive)
+    src.onended = () => {
+      this.voices = Math.max(0, this.voices - 1);
+      try { src.disconnect(); g.disconnect(); if (pan) pan.disconnect(); ws.disconnect(); } catch { /* already gone */ }
+    };
     src.start(c.currentTime + (opts.delay || 0));
     return { src, gain: g };
   }
@@ -351,7 +317,8 @@ export class AudioEngine {
     ns.connect(bp); bp.connect(this.buzzGain); this.buzzGain.connect(this.humGain);
     this.humOsc.start(); wob.start(); ns.start();
     // room tone (very low noise floor)
-    const rt = c.createBufferSource(); rt.buffer = this._buf(4, (d) => { let lp = 0; for (let j = 0; j < d.length; j++) { lp += (Math.random() * 2 - 1 - lp) * 0.01; d[j] = lp; } }); rt.loop = true;
+    const hv = SY.hvac(this.sr, 8); const hb = c.createBuffer(1, hv.length, this.sr); hb.copyToChannel(hv, 0);
+    const rt = c.createBufferSource(); rt.buffer = hb; rt.loop = true;
     this.roomGain = c.createGain(); this.roomGain.gain.value = 0.18; rt.connect(this.roomGain); this.roomGain.connect(this.dry); rt.start();
     // chase drone: sub-bass + detuned saw string cluster through a slow low-pass swell
     this.droneGain = c.createGain(); this.droneGain.gain.value = 0;
@@ -425,7 +392,7 @@ export class AudioEngine {
   }
 
   // convenience hooks used by gameplay
-  footstep(surface, pos, intensity) { this.play('step_' + surface, { pos: pos.clone().setY(pos.y + 0.05), gain: 0.22 + intensity * 0.55, jitter: 0.08, wet: 0.3, ref: 2, rolloff: 1 }); }
+  footstep(surface, pos, intensity) { this.play('step_' + surface, { pos: pos.clone().setY(pos.y + 0.05), gain: 0.22 + intensity * 0.55, jitter: 0.08, wet: 0.3, ref: 2, rolloff: 1, cheap: true }); }
   entityStep(pos, intensity = 0.7) { this.play('estep', { pos, gain: 0.7 + intensity * 0.9, jitter: 0.05, wet: 0.45, ref: 3, rolloff: 0.9 }); }
   entityClick(pos, intensity = 0.5) { this.play('click', { pos, gain: 0.3 + intensity * 0.8, wet: 0.4, ref: 1.5, rolloff: 1.2 }); }
   zap(pos) { this.play('zap', { pos, gain: 0.5, wet: 0.3 }); }

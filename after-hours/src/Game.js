@@ -23,6 +23,8 @@ import { Hiding } from './systems/Hiding.js';
 import { Items } from './systems/Items.js';
 import { Fear } from './systems/Fear.js';
 import { Director } from './systems/Director.js';
+import { Intro } from './systems/Intro.js';
+import { Objective } from './ui/Objective.js';
 import { UI } from './ui/UI.js';
 import { Volumetrics } from './world/Volumetrics.js';
 import { createSurface } from './core/Materials.js';
@@ -73,9 +75,12 @@ export class Game {
     window.addEventListener('orientationchange', () => setTimeout(() => this._resize(), 300));
 
     this.input = new Input(this.canvas);
+    this.input.noLock = this.params.has('qa') || this.params.has('nolock');
     try { this.input.sensitivity = parseFloat(localStorage.getItem('ah.sens') || '1'); } catch { /* ignore */ }
 
     this._setStatus('loading textures', 0.02);
+    this.intro = new Intro(this);
+    const introLoad = this.intro.load();
     this.assets = new Assets(r, this.q);
     await this.assets.loadManifest();
     this.physics = new Physics();
@@ -98,11 +103,15 @@ export class Game {
     this.physics.world.step();
     this.saveCheckpoint(this.zoneData.breakroom.spawn || { pos: sp.pos, yaw: sp.yaw });
     this.checkpoint.spawn = { pos: this.level.zones.breakroom.anchors.spawnSafe[0].pos.clone(), yaw: this.level.zones.breakroom.anchors.spawnSafe[0].yaw };
+    this._setStatus('tuning the hum', 0.9);
+    await new Promise((r) => setTimeout(r, 30));
+    if (!this.params.has('noaudio')) { try { this.audio.prepare(); } catch (e) { console.warn('[audio] prepare failed', e); } }
     this._setStatus('warming up', 0.92);
     this.player.update(0.016);
     this._cull(true);
     this.renderer.compile(this.scene, this.camera);
     this.post.render(this.scene, this.camera, 0.016, 0);
+    await introLoad;
     this._setStatus('', 1);
     this.ready = true;
     this.qa.ready = true;
@@ -254,6 +263,7 @@ export class Game {
     this.fear = new Fear(this);
     this.director = new Director(this);
     this.ui = new UI(this);
+    this.objective = new Objective(this);
     this.volume = new Volumetrics(this);
     // fixed set of extra real-time lights (never added/removed → no shader recompiles)
     this.carLight = new THREE.SpotLight(0xffffff, 0, 30, THREE.MathUtils.degToRad(26), 0.5, 2);
@@ -274,7 +284,13 @@ export class Game {
     this.player.onStep = (info) => this._onStep(info);
     this.player.onLand = () => this.noise(this.player.pos, 0.4);
     this.entity.onStep = () => {};
-    this.onEntityState = (s) => { if (s === S.CHASE) { this.fear.spike(0.4); this.audio.play('stinger', { gain: 0.35, wet: 0.4 }); } };
+    this.onEntityState = (s) => {
+      if (s === S.CHASE) {
+        this.fear.spike(0.4);
+        this.audio.play('stinger', { gain: 0.35, wet: 0.4, important: true });
+        if (!this.entity.hidden) this.audio.play('growl', { pos: this.entity._headPos(), gain: 1.1, rate: 0.9, wet: 0.5, ref: 3, rolloff: 0.8 });
+      }
+    };
   }
 
   _setupCar() {
@@ -388,6 +404,7 @@ export class Game {
     const surf = this.currentSurface();
     const inten = info.running ? 1 : info.crouched ? 0.15 : 0.45;
     this.audio.footstep(surf, info.pos, inten);
+    if (info.running || info.crouched) this.audio.play('cloth', { gain: info.running ? 0.22 : 0.13, jitter: 0.1, wet: 0.05 });
     const loud = info.running ? 0.62 : info.crouched ? 0.05 : 0.22;
     this.noise(info.pos, loud * (surf === 'carpet' ? 0.7 : 1));
     this.director && this.director.playerStep(info);
@@ -414,7 +431,7 @@ export class Game {
     // hard cut to black, one distorted sound, then the time and the line
     this.post.params.blackout = 1;
     this.ui.fade(true, true);
-    this.audio.play('distort', { gain: 1, wet: 0.2 });
+    this.audio.play('distort', { gain: 1, wet: 0.2, important: true });
     this.audio.stopLoop('phone', 0.01);
     this.input.enabled = false;
     this._caughtT = setTimeout(() => {
@@ -554,6 +571,7 @@ export class Game {
       window.removeEventListener('keydown', start);
       // audio must be unlocked inside the gesture (iOS)
       await this.audio.unlock();
+      if (this.intro) this.intro.decode();
       try { this.audio.setVolume(parseFloat(localStorage.getItem('ah.vol') || '0.9')); } catch { /* ignore */ }
       // the time clock stamps your card
       this.audio.play('slam', { gain: 0.35, rate: 1.9, wet: 0.3 });
@@ -571,11 +589,56 @@ export class Game {
     document.getElementById('start').classList.add('fade');
     setTimeout(() => document.getElementById('start').classList.add('hidden'), 2600);
     this.input.enabled = true;
-    this.input.setTouchUI(true);
+    const intro = !qa && !this.params.has('nointro') && this.intro && this.intro.available;
+    this.input.setTouchUI(!intro);
     if (!qa && !IS_TOUCH) this.input.requestLock();
     this.post.resetExposure = true;
-    // wake on the carpet: start low, rise slowly
-    if (!qa) { this.player.eyeOffset = -1.25; this.wakeT = 0; this.player.pitch = this.player.smoothPitch = -0.5; }
+    if (intro) this.intro.start((skipped) => this._afterIntro(skipped));
+    else {
+      // wake on the carpet: start low, rise slowly
+      if (!qa) { this.player.eyeOffset = -1.25; this.wakeT = 0; this.player.pitch = this.player.smoothPitch = -0.5; }
+      this._afterIntro(false);
+    }
+  }
+
+  _afterIntro() {
+    this.input.setTouchUI(true);
+    this.objective.show();
+    setTimeout(() => {
+      if (this.dead || this.ending) return;
+      this.ui.toast(IS_TOUCH ? 'left side: move  ·  right side: look  ·  ✋ use' : 'WASD move  ·  E use  ·  F flashlight  ·  SPACE hold breath', 5200);
+    }, 4200);
+  }
+
+  /** If you're pushing a direction but going nowhere because a chair / bin has
+   *  ended up inside your body, move it off you (the controller can't escape
+   *  an overlap with a dynamic object on its own). */
+  _antiStuck(dt) {
+    const p = this.player, s = this.input.state;
+    if (!p.char) return;
+    const want = Math.hypot(s.moveX, s.moveY) > 0.3 && !p.locked && !p.frozen && !this.paused;
+    const lp = this._stuckP || (this._stuckP = p.pos.clone());
+    const moved = Math.hypot(p.pos.x - lp.x, p.pos.z - lp.z);
+    lp.copy(p.pos);
+    this._stuckT = want && moved < dt * 0.15 ? (this._stuckT || 0) + dt : 0;
+    if (this._stuckT < 0.35) return;
+    this._stuckT = 0;
+    const ph = this.physics, R = ph.R, t = p.char.body.translation();
+    const hh = p.char.halfHeightNow !== undefined ? p.char.halfHeightNow : p.char.halfHeight;
+    const probe = new R.Capsule(hh, p.char.radius + 0.06);
+    const bodies = new Map();
+    ph.world.intersectionsWithShape(t, { x: 0, y: 0, z: 0, w: 1 }, probe, (c) => {
+      const b = c.parent(); const rec = ph.handleMap.get(c.handle);
+      if (b && b.isDynamic() && rec && !rec.door && b.mass() < 60) bodies.set(b.handle, b);
+      return true;
+    }, R.QueryFilterFlags.EXCLUDE_SENSORS, (0xffff << 16) | 0x0004, p.char.col);
+    for (const b of bodies.values()) {
+      const bt = b.translation();
+      let dx = bt.x - t.x, dz = bt.z - t.z; const l = Math.hypot(dx, dz);
+      if (l < 1e-3) { dx = -Math.sin(p.yaw); dz = -Math.cos(p.yaw); } else { dx /= l; dz /= l; }
+      b.setTranslation({ x: t.x + dx * 0.8, y: bt.y + 0.02, z: t.z + dz * 0.8 }, true);
+      b.setLinvel({ x: 0, y: 0, z: 0 }, true);
+    }
   }
 
   _resize() {
@@ -707,26 +770,30 @@ export class Game {
     const inp = this.input;
     inp.update();
     const s = inp.state;
-    if (s.pause && this.started && !this.dead && !this.ending) { if (this.ui.notesOpen) this.ui.closeNotes(); else if (this.ui.paused) this.ui.resume(); else this.ui.pause(); }
-    if (s.notes && this.started && !this.ui.paused && !this.dead) this.ui.toggleNotes();
+    const cut = this.intro && this.intro.active;
+    if (s.pause && cut) this.intro.skip();
+    else if (s.pause && this.started && !this.dead && !this.ending) { if (this.ui.notesOpen) this.ui.closeNotes(); else if (this.ui.paused) this.ui.resume(); else this.ui.pause(); }
+    if (s.notes && this.started && !cut && !this.ui.paused && !this.dead) this.ui.toggleNotes();
     if (!this.paused) {
-      if (s.flashlight && this.started && !this.dead) { this.flashlight.toggle(); this.audio.play('tick', { gain: 0.25, wet: 0 }); this.noise(this.player.pos, 0.06); }
+      if (s.flashlight && this.started && !cut && !this.dead) { this.flashlight.toggle(); this.audio.play('switch', { gain: 0.5, wet: 0, jitter: 0.04 }); this.noise(this.player.pos, 0.06); }
       if (this.wakeT !== undefined) {
         this.wakeT += dt;
         this.player.eyeOffset = -1.25 * Math.max(0, 1 - this.wakeT / 3.5) ** 2;
         if (this.wakeT > 3.5) { this.player.eyeOffset = 0; this.wakeT = undefined; }
       }
+      if (cut) this.intro.update(dt);
       this.player.update(dt);
+      this._antiStuck(dt);
       this.physics.step(dt);
       this.flashlight.update(dt, this.player.speed);
       this.doors.update(dt);
       this.level.update(dt);
-      this.interact.update(dt);
+      if (!cut) this.interact.update(dt);
       this.hiding.update(dt);
       this.items.update(dt);
       if (!this.dead && !this.ending) {
         this.entity.update(dt);
-        this.director.update(dt);
+        if (!cut) this.director.update(dt);
       }
       this.fear.update(dt);
       this.world.update(dt);
@@ -736,6 +803,7 @@ export class Game {
       this._cull(false);
     }
     this.ui.update(dt);
+    this.objective.update(dt);
     if (this.audio.ready) {
       const z = this.zone;
       const nf = this.world.fixtures.nearest(this.player.pos, 6);

@@ -344,6 +344,12 @@ export class Entity {
       this.clickT = this.rng.float(1.5, 5);
       if (this.distToPlayer < 14) g.audio && g.audio.entityClick(this._headPos(), 1 - this.distToPlayer / 16);
     }
+    // a low growl now and then while it hunts or searches nearby
+    this.growlT = (this.growlT === undefined ? 8 : this.growlT) - dt;
+    if (!this.hidden && this.growlT <= 0 && (this.state === S.HUNTING || this.state === S.SEARCH) && this.distToPlayer < 16) {
+      this.growlT = this.rng.float(9, 22);
+      g.audio && g.audio.play('growl', { pos: this._headPos(), gain: 0.5 + (1 - this.distToPlayer / 16) * 0.6, rate: this.rng.float(0.85, 1.05), wet: 0.55, ref: 2.5, rolloff: 0.9 });
+    }
     if (!this.hidden) { this._updateProbe(false); this._animate(dt); }
   }
 
@@ -415,7 +421,8 @@ export class Entity {
     const sway = moving ? Math.sin((this.feet.L.planted ? 1 : -1) * 0.5) * 0.02 : 0;
     J.hips.x += sway;
     // spine chain with hunch distributed + breathing-less stillness
-    const lean = this.hunch + this.crouch * 0.4;
+    const talk = this.talk || 0;
+    const lean = this.hunch + this.crouch * 0.4 + talk * 0.12;
     const segs = [['spine1', LEN.pelvis, 0.15], ['spine2', LEN.spine1, 0.3], ['chest', LEN.spine2, 0.35], ['neck', LEN.chest, 0.4]];
     let cur = J.hips.clone(), ang = 0;
     for (const [name, len, w] of segs) {
@@ -429,7 +436,7 @@ export class Entity {
     neckDir.y = THREE.MathUtils.clamp(neckDir.y, -0.6, 0.6);
     if (neckDir.z < 0.2) { neckDir.z = 0.2; }
     neckDir.normalize();
-    const tiltV = V(this.headTilt * 0.35, 0, 0);
+    const tiltV = V(this.headTilt * 0.35 + Math.sin(t * 31) * talk * 0.06, Math.sin(t * 23) * talk * 0.04, 0);
     J.head = J.neck.clone().add(V(0, 1, 0).lerp(neckDir, 0.35).add(tiltV).normalize().multiplyScalar(LEN.neck));
     J.headTip = J.head.clone().add(V(0, 1, 0).lerp(neckDir, 0.55).add(tiltV.clone().multiplyScalar(1.6)).normalize().multiplyScalar(LEN.head));
     // arms

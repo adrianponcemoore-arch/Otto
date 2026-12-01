@@ -22,7 +22,14 @@ await page.waitForFunction(() => window.__ah && window.__ah.ready, null, { timeo
 const results = [];
 const check = (name, ok, info = '') => { const line = `${ok ? 'PASS' : 'FAIL'}  ${name}  ${info}  [${rss()} MB]`; results.push(line); console.log(line); };
 const ev = (fn, arg) => page.evaluate(fn, arg);
-const frames = (n) => ev((k) => window.__ah.frames(k, 1 / 30), n);
+const MEMCAP = +(process.env.MEMCAP || 7000);
+const frames = async (n) => {
+  const CH = process.env.MEMTRACE ? 5 : 20;
+  for (let i = 0; i < n; i += CH) {
+    await ev((k) => window.__ah.frames(k, 1 / 30), Math.min(CH, n - i));
+    if (process.env.MEMTRACE) { const r = +rss(); if (process.env.MEMTRACE === '2') console.log('  rss', r); if (r > MEMCAP) { console.log('MEMORY ABORT', r, new Error().stack.split('\n')[2]); console.log(JSON.stringify(await ev(() => window.__ah.info()))); process.exit(3); } }
+  }
+};
 
 // 1. walking
 await ev(() => { window.__ah.manual(true); });
@@ -51,6 +58,56 @@ const nav = await ev(() => {
   return { cells: g.nav.cells.size, areas: g.nav.areaCount, path: a ? a.length : 0 };
 });
 check('nav grid builds and paths office → waiting room', nav.path > 2, JSON.stringify(nav));
+
+// 3b. hiding under a desk (with a chair shoved into the knee-space) and getting back out
+const hide = [];
+for (let k = 0; k < 4; k++) {
+  const r0 = await ev((k) => {
+    const g = window.__ah.game; const V = g.player.pos.constructor;
+    const spots = g.hiding.spots.filter((s) => s.type === 'desk' && g.world.zoneAt(s.pos.clone().setY(1)) && g.world.zoneAt(s.pos.clone().setY(1)).zone.name === 'office');
+    const s = spots[k * 3 % spots.length];
+    const out = new V(-Math.sin(s.yaw), 0, -Math.cos(s.yaw));
+    // drag the nearest chair right into the way out
+    const chair = g.dynamic.filter((o) => o.userData.type && /chair/i.test(o.userData.type)).sort((a, b) => a.position.distanceTo(s.pos) - b.position.distanceTo(s.pos))[0];
+    if (chair) { const b = chair.userData.body.body; const at = s.pos.clone().addScaledVector(out, 0.85); b.setTranslation({ x: at.x, y: b.translation().y, z: at.z }, true); }
+    window.__hs = s;
+    return 0;
+  }, k);
+  await frames(3);
+  const r0b = await page.evaluate(() => {
+    const g = window.__ah.game; const V = g.player.pos.constructor; const s = window.__hs;
+    const out = new V(-Math.sin(s.yaw), 0, -Math.cos(s.yaw));
+    // stand somewhere free within reach of the desk, like a player would
+    let stand = null;
+    for (const d of [1.2, 1.0, 1.5, 1.8]) for (const o of [0, 0.5, -0.5, 0.9, -0.9]) {
+      if (stand) break;
+      const c = s.pos.clone().addScaledVector(out, d).add(new V(out.z * o, 0, -out.x * o));
+      if (g.nav.nearest(c, 0.3) && !g.hiding._blockers(c.x, 0, c.z).length) stand = c;
+    }
+    g.player.teleport(stand || s.pos.clone().addScaledVector(out, 1.3));
+    g.hiding.enter(s);
+    return { stand: stand ? stand.toArray().map((v) => +v.toFixed(2)) : null };
+  });
+  await frames(45);
+  const r1 = await ev(() => {
+    const g = window.__ah.game; const s = g.hiding.current;
+    g.hiding.exit();
+    g.player.yaw = g.player.smoothYaw = s.yaw; g.player.pitch = g.player.smoothPitch = 0;
+    return { p: g.player.pos.toArray(), crouched: g.player.crouched };
+  });
+  await frames(2);
+  let best = 0;
+  for (const key of ['KeyW', 'KeyS', 'KeyA', 'KeyD']) {
+    await ev((p) => { const g = window.__ah.game; g.player.teleport(new (g.player.pos.constructor)(...p)); }, r1.p);
+    await frames(2);
+    await page.keyboard.down(key); await frames(25); await page.keyboard.up(key);
+    const q = await ev(() => window.__ah.game.player.pos.toArray());
+    best = Math.max(best, Math.hypot(q[0] - r1.p[0], q[2] - r1.p[2]));
+  }
+  const r2 = await ev(() => { const g = window.__ah.game; return { crouched: g.player.crouched, locked: g.player.locked }; });
+  hide.push({ ...r0b, crouched: r1.crouched || r2.crouched, locked: r2.locked, moved: +best.toFixed(2) });
+}
+check('leaving a desk hiding spot stands you up somewhere you can walk', hide.every((h) => !h.crouched && !h.locked && h.moved > 0.6), JSON.stringify(hide));
 
 // 4. keycards
 const cards = await ev(() => { const g = window.__ah.game; g.items.keycards.slice(0, 3).forEach((k) => g.items.takeCard(k)); return { n: g.items.taken.cards.size, phase: g.director.phase, ent: g.entity.state }; });
@@ -97,6 +154,21 @@ const loop = await ev(() => { const g = window.__ah.game; const z = g.level.zone
 await frames(4);
 const loop2 = await ev(() => { const g = window.__ah.game; return { v: g.level.stairV, y: g.player.pos.y.toFixed(2), labels: g.level.signs.map((s) => s.level) }; });
 check('stairwell loops a storey and advances the floor index', loop2.v === loop + 1, JSON.stringify({ loop, loop2 }));
+
+// 9b. opening cutscene: it appears, talks (subtitled), can be skipped, hands control back
+const intro0 = await ev(() => {
+  const g = window.__ah.game;
+  g.player.teleport(g.level.zones.office.anchors.spawn[0].pos.clone());
+  g.intro.start(() => { window.__introDone = true; });
+  return { avail: g.intro.available };
+});
+await frames(30); await page.waitForTimeout(600); await frames(120);
+const intro1 = await ev(() => { const g = window.__ah.game; return { active: g.intro.active, entityShown: !g.entity.hidden, d: +g.entity.pos.distanceTo(g.player.pos).toFixed(2), subs: document.getElementById('subs-line').textContent, locked: g.player.locked }; });
+await ev(() => window.__ah.game.intro.skip());
+await frames(80);
+const intro2 = await ev(() => { const g = window.__ah.game; return { active: g.intro.active, done: !!window.__introDone, entityHidden: g.entity.hidden, locked: g.player.locked, fade: document.getElementById('fade').classList.contains('on') }; });
+check('opening cutscene shows it talking, skips, and gives control back', intro0.avail && intro1.active && intro1.entityShown && intro1.d > 1.5 && intro1.d < 4 && intro1.subs.length > 3 && intro1.locked && !intro2.active && intro2.done && intro2.entityHidden && !intro2.locked && !intro2.fade, JSON.stringify({ intro0, intro1, intro2 }));
+await frames(120);
 
 // 10. lobby exit with 5 cards → ending
 const exit = await ev(() => {

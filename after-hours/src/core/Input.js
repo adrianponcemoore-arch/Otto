@@ -72,7 +72,8 @@ export class Input {
   }
 
   requestLock() {
-    if (this.touchMode) return;
+    // (noLock: headless QA — pointer lock there makes Chromium's memory balloon)
+    if (this.touchMode || this.noLock) return;
     try {
       const p = this.canvas.requestPointerLock({ unadjustedMovement: true });
       if (p && p.catch) p.catch(() => { try { const q = this.canvas.requestPointerLock(); if (q && q.catch) q.catch(() => {}); } catch { /* ignore */ } });

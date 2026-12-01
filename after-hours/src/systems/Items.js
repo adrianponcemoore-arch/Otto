@@ -64,7 +64,7 @@ export class Items {
     if (rec.taken) return;
     rec.taken = true; rec.mesh.visible = false; rec.item.enabled = false;
     this.taken.cards.add(rec.n);
-    this.g.audio && this.g.audio.play('latch', { gain: 0.4, wet: 0.05, rate: 1.6 });
+    this.g.audio && this.g.audio.play('card', { gain: 0.8, wet: 0.05 });
     this.g.ui.toast(`${CARD_NAMES[rec.n]}  ·  ${this.taken.cards.size} / 5`);
     this._updateLanyard();
     this.g.director && this.g.director.onKeycard(this.taken.cards.size);
@@ -75,7 +75,7 @@ export class Items {
     rec.taken = true; rec.mesh.visible = false; rec.item.enabled = false;
     this.taken.batteries.add(this.batteries.indexOf(rec));
     this.g.flashlight.battery = Math.min(1, this.g.flashlight.battery + 0.42);
-    this.g.audio && this.g.audio.play('latch', { gain: 0.3, rate: 2.2, wet: 0 });
+    this.g.audio && this.g.audio.play('card', { gain: 0.6, rate: 0.75, wet: 0 });
     this.g.ui.toast('batteries');
   }
 
@@ -83,7 +83,7 @@ export class Items {
     if (!rec.taken) {
       rec.taken = true; rec.mesh.visible = false; rec.item.enabled = false;
       this.taken.notes.add(rec.note.id);
-      this.g.audio && this.g.audio.play('creak', { gain: 0.06, rate: 3, wet: 0 });
+      this.g.audio && this.g.audio.play('paper', { gain: 0.7, wet: 0.05 });
       this.g.director && this.g.director.onNote(this.taken.notes.size, NOTES.length);
     }
     this.g.ui.openNote(rec.note, this.readNotes());

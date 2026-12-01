@@ -1,0 +1,32 @@
+// Visual check of the opening cutscene + objective hint at phone-landscape size.
+// Usage: node scripts/intro-shots.mjs <out-dir>
+import { createRequire } from 'node:module';
+import { createServer } from 'vite';
+const OUT = process.argv[2];
+const { chromium } = createRequire(import.meta.url)('playwright');
+const server = await createServer({ root: process.cwd(), logLevel: 'error', server: { port: 5199, host: '127.0.0.1' } });
+await server.listen();
+const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
+const page = await browser.newPage({ viewport: { width: 844, height: 390 } });
+const errors = [];
+page.on('pageerror', (e) => errors.push(e.message));
+page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+await page.goto('http://127.0.0.1:5199/?quality=low&seed=42&nolock', { timeout: 120000 });
+await page.waitForFunction(() => { const b = document.getElementById('tap-start'); return b && !b.classList.contains('hidden'); }, null, { timeout: 300000 });
+await page.screenshot({ path: `${OUT}/0-start.png` });
+await page.evaluate(() => document.getElementById('tap-start').click());
+await page.waitForFunction(() => window.__ah.game.started, null, { timeout: 30000 });
+await page.evaluate(() => window.__ah.manual(true));
+const step = async (sec) => { const n = Math.round(sec * 30); for (let i = 0; i < n; i += 15) await page.evaluate((k) => window.__ah.frames(k, 1 / 30), Math.min(15, n - i)); };
+const st = () => page.evaluate(() => { const g = window.__ah.game, i = g.intro; return { t: +(i.t || 0).toFixed(1), vt: i.vt === null ? null : +i.vt.toFixed(1), active: i.active, sub: document.getElementById('subs-line').textContent, ent: !g.entity.hidden, light: g.flashlight.on, ctx: g.audio.ctx && g.audio.ctx.state, buf: !!i.buf }; });
+await step(2.0); console.log(JSON.stringify(await st())); await page.screenshot({ path: `${OUT}/1-wake.png` });
+const until = async (vt) => { for (let k = 0; k < 400; k++) { const s = await st(); if (!s.active || (s.vt !== null && s.vt >= vt)) return s; await page.evaluate(() => window.__ah.frames(2, 1 / 30)); } return st(); };
+console.log(JSON.stringify(await until(2.2))); await page.screenshot({ path: `${OUT}/2-first-line.png` });
+console.log(JSON.stringify(await until(23.0))); await page.screenshot({ path: `${OUT}/3-close.png` });
+console.log(JSON.stringify(await until(31.5))); await page.screenshot({ path: `${OUT}/4-light-off.png` });
+await page.evaluate(() => window.__ah.game.intro.skip());
+await step(0.5); await page.screenshot({ path: `${OUT}/5-blackout.png` });
+await step(4.5); console.log(JSON.stringify(await st())); await page.screenshot({ path: `${OUT}/6-awake-objective.png` });
+console.log('objective:', await page.evaluate(() => document.getElementById('objective').className + ' | ' + document.getElementById('obj-main').textContent + ' | ' + document.getElementById('obj-sub').textContent));
+console.log('errors:', errors.slice(0, 8).join('\n'));
+await browser.close(); await server.close();
