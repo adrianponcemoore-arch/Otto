@@ -1,0 +1,32 @@
+# AFTER HOURS
+
+First-person psychological horror (Three.js + Vite + Rapier). Desktop (WASD/mouse, pointer lock) and iPhone Safari (touch).
+
+## Run
+```sh
+cd after-hours
+npm install
+npm run dev        # http://localhost:5173
+npm run build      # static build in dist/
+```
+Processed assets and baked lighting are committed, so `npm install && npm run dev` is enough.
+
+## Tooling
+- `npm run assets` — downloads CC0 textures/HDRIs (Poly Haven), encodes KTX2 (1K mobile / 2K desktop). Optional ambientCG plastic; optional Freesound CC0 audio with `FREESOUND_API_KEY` (licence verified via API).
+- `npm run bake` — offline ray-traced lightmaps + irradiance probes for every module (`--fast` for previews).
+- `npm run shots` — Playwright screenshot QA; `node scripts/playtest.mjs` — automated systems playtest.
+
+## Controls
+WASD move · mouse look · Shift run · C/Ctrl crouch · F flashlight · E interact (tap = fast/loud, hold = slow/quiet, hold + drag = move door) · Space hold breath · Tab notes · Esc pause.
+Touch: left stick (double-tap = run), drag right side to look, buttons for interact / breath / crouch / light.
+
+## Asset sources & licences
+All third-party assets are CC0 1.0; the full per-asset list (site, id, URL, authors, use) is in `public/assets/manifest.json` → `sources`.
+- Textures: Poly Haven — dirty_carpet, painted_plaster_wall, concrete_floor_worn_001, concrete_wall_008, concrete_wall_004, long_white_tiles, floor_tiles_08, terrazzo_tiles, old_linoleum_flooring_01, floor_tiles_02, marble_01, painted_metal_shutter, blue_metal_plate, poly_wool_herringbone, oak_veneer_01.
+- HDRIs: Poly Haven — abandoned_factory_canteen_01, abandoned_tiled_room, garage, bank_vault, abandoned_parking (+ tonemapped backplate).
+- Procedural (original, CC0): ceiling-tile surface; plastic (ambientCG Plastic018B was unreachable when assets were built).
+- Audio: fully synthesised at runtime (Freesound was unreachable from the build environment).
+
+## Status / known issues
+Working: all 9 zones with baked lighting, camera-simulation post stack, doors, portals/stair loop/stretching corridor, entity AI + IK rig, fear, director scares, hiding, keycards/notes/batteries, checkpoints, both endings.
+To finish: door tap shove is weaker than intended; final mobile perf pass; more screenshot QA passes (pool colour, food-court brightness).

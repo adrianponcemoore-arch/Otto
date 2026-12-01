@@ -1,0 +1,916 @@
+{
+ "generated": "2026-11-30T22:39:24.373Z",
+ "textures": {
+  "concrete_floor": {
+   "tiers": {
+    "1k": {
+     "albedo": "tex/1k/concrete_floor_albedo.ktx2",
+     "normal": "tex/1k/concrete_floor_normal.ktx2",
+     "orm": "tex/1k/concrete_floor_orm.ktx2"
+    },
+    "2k": {
+     "albedo": "tex/2k/concrete_floor_albedo.ktx2",
+     "normal": "tex/2k/concrete_floor_normal.ktx2",
+     "orm": "tex/2k/concrete_floor_orm.ktx2"
+    }
+   },
+   "size": [
+    3,
+    3
+   ],
+   "avgAlbedo": [
+    0.094,
+    0.0958,
+    0.0898
+   ],
+   "source": {
+    "site": "Poly Haven",
+    "id": "concrete_floor_worn_001",
+    "url": "https://polyhaven.com/a/concrete_floor_worn_001",
+    "license": "CC0 1.0",
+    "authors": [
+     "Dimitrios Savva",
+     "Rico Cilliers"
+    ],
+    "use": "Garage + stairwell floors"
+   }
+  },
+  "pool_tile": {
+   "tiers": {
+    "1k": {
+     "albedo": "tex/1k/pool_tile_albedo.ktx2",
+     "normal": "tex/1k/pool_tile_normal.ktx2",
+     "orm": "tex/1k/pool_tile_orm.ktx2"
+    },
+    "2k": {
+     "albedo": "tex/2k/pool_tile_albedo.ktx2",
+     "normal": "tex/2k/pool_tile_normal.ktx2",
+     "orm": "tex/2k/pool_tile_orm.ktx2"
+    }
+   },
+   "size": [
+    1.27,
+    1.27
+   ],
+   "avgAlbedo": [
+    0.6161,
+    0.5711,
+    0.4723
+   ],
+   "source": {
+    "site": "Poly Haven",
+    "id": "long_white_tiles",
+    "url": "https://polyhaven.com/a/long_white_tiles",
+    "license": "CC0 1.0",
+    "authors": [
+     "Jenelle van Heerden",
+     "Sergej Majboroda"
+    ],
+    "use": "Pool basin and pool hall walls"
+   }
+  },
+  "carpet": {
+   "tiers": {
+    "1k": {
+     "albedo": "tex/1k/carpet_albedo.ktx2",
+     "normal": "tex/1k/carpet_normal.ktx2",
+     "orm": "tex/1k/carpet_orm.ktx2"
+    },
+    "2k": {
+     "albedo": "tex/2k/carpet_albedo.ktx2",
+     "normal": "tex/2k/carpet_normal.ktx2",
+     "orm": "tex/2k/carpet_orm.ktx2"
+    }
+   },
+   "size": [
+    0.6,
+    0.6
+   ],
+   "avgAlbedo": [
+    0.0364,
+    0.0291,
+    0.0189
+   ],
+   "source": {
+    "site": "Poly Haven",
+    "id": "dirty_carpet",
+    "url": "https://polyhaven.com/a/dirty_carpet",
+    "license": "CC0 1.0",
+    "authors": [
+     "Rohit Seervi"
+    ],
+    "use": "Office carpet tiles (60 cm loop pile)"
+   }
+  },
+  "cmu": {
+   "tiers": {
+    "1k": {
+     "albedo": "tex/1k/cmu_albedo.ktx2",
+     "normal": "tex/1k/cmu_normal.ktx2",
+     "orm": "tex/1k/cmu_orm.ktx2"
+    },
+    "2k": {
+     "albedo": "tex/2k/cmu_albedo.ktx2",
+     "normal": "tex/2k/cmu_normal.ktx2",
+     "orm": "tex/2k/cmu_orm.ktx2"
+    }
+   },
+   "size": [
+    2,
+    2
+   ],
+   "avgAlbedo": [
+    0.1829,
+    0.1725,
+    0.1274
+   ],
+   "source": {
+    "site": "Poly Haven",
+    "id": "concrete_wall_004",
+    "url": "https://polyhaven.com/a/concrete_wall_004",
+    "license": "CC0 1.0",
+    "authors": [
+     "Dario Barresi",
+     "Charlotte Baglioni"
+    ],
+    "use": "Painted block walls: stairwell, service areas"
+   }
+  },
+  "linoleum": {
+   "tiers": {
+    "1k": {
+     "albedo": "tex/1k/linoleum_albedo.ktx2",
+     "normal": "tex/1k/linoleum_normal.ktx2",
+     "orm": "tex/1k/linoleum_orm.ktx2"
+    },
+    "2k": {
+     "albedo": "tex/2k/linoleum_albedo.ktx2",
+     "normal": "tex/2k/linoleum_normal.ktx2",
+     "orm": "tex/2k/linoleum_orm.ktx2"
+    }
+   },
+   "size": [
+    1.99,
+    1.99
+   ],
+   "avgAlbedo": [
+    0.4411,
+    0.2354,
+    0.0856
+   ],
+   "source": {
+    "site": "Poly Haven",
+    "id": "old_linoleum_flooring_01",
+    "url": "https://polyhaven.com/a/old_linoleum_flooring_01",
+    "license": "CC0 1.0",
+    "authors": [
+     "Charlotte Baglioni"
+    ],
+    "use": "Break room linoleum"
+   }
+  },
+  "concrete_wall": {
+   "tiers": {
+    "1k": {
+     "albedo": "tex/1k/concrete_wall_albedo.ktx2",
+     "normal": "tex/1k/concrete_wall_normal.ktx2",
+     "orm": "tex/1k/concrete_wall_orm.ktx2"
+    },
+    "2k": {
+     "albedo": "tex/2k/concrete_wall_albedo.ktx2",
+     "normal": "tex/2k/concrete_wall_normal.ktx2",
+     "orm": "tex/2k/concrete_wall_orm.ktx2"
+    }
+   },
+   "size": [
+    2.71,
+    2.71
+   ],
+   "avgAlbedo": [
+    0.2679,
+    0.2384,
+    0.1628
+   ],
+   "source": {
+    "site": "Poly Haven",
+    "id": "concrete_wall_008",
+    "url": "https://polyhaven.com/a/concrete_wall_008",
+    "license": "CC0 1.0",
+    "authors": [
+     "Dario Barresi",
+     "Charlotte Baglioni"
+    ],
+    "use": "Board-formed concrete: garage walls, pillars"
+   }
+  },
+  "paint": {
+   "tiers": {
+    "1k": {
+     "albedo": "tex/1k/paint_albedo.ktx2",
+     "normal": "tex/1k/paint_normal.ktx2",
+     "orm": "tex/1k/paint_orm.ktx2"
+    },
+    "2k": {
+     "albedo": "tex/2k/paint_albedo.ktx2",
+     "normal": "tex/2k/paint_normal.ktx2",
+     "orm": "tex/2k/paint_orm.ktx2"
+    }
+   },
+   "size": [
+    2,
+    2
+   ],
+   "avgAlbedo": [
+    0.4097,
+    0.3683,
+    0.3533
+   ],
+   "source": {
+    "site": "Poly Haven",
+    "id": "painted_plaster_wall",
+    "url": "https://polyhaven.com/a/painted_plaster_wall",
+    "license": "CC0 1.0",
+    "authors": [
+     "Amal Kumar"
+    ],
+    "use": "Painted drywall / plaster walls"
+   }
+  },
+  "marble": {
+   "tiers": {
+    "1k": {
+     "albedo": "tex/1k/marble_albedo.ktx2",
+     "normal": "tex/1k/marble_normal.ktx2",
+     "orm": "tex/1k/marble_orm.ktx2"
+    },
+    "2k": {
+     "albedo": "tex/2k/marble_albedo.ktx2",
+     "normal": "tex/2k/marble_normal.ktx2",
+     "orm": "tex/2k/marble_orm.ktx2"
+    }
+   },
+   "size": [
+    1.5,
+    1.5
+   ],
+   "avgAlbedo": [
+    0.4467,
+    0.3397,
+    0.1967
+   ],
+   "source": {
+    "site": "Poly Haven",
+    "id": "marble_01",
+    "url": "https://polyhaven.com/a/marble_01",
+    "license": "CC0 1.0",
+    "authors": [
+     "Rob Tuytel"
+    ],
+    "use": "Lobby floor"
+   }
+  },
+  "painted_metal": {
+   "tiers": {
+    "1k": {
+     "albedo": "tex/1k/painted_metal_albedo.ktx2",
+     "normal": "tex/1k/painted_metal_normal.ktx2",
+     "orm": "tex/1k/painted_metal_orm.ktx2"
+    },
+    "2k": {
+     "albedo": "tex/2k/painted_metal_albedo.ktx2",
+     "normal": "tex/2k/painted_metal_normal.ktx2",
+     "orm": "tex/2k/painted_metal_orm.ktx2"
+    }
+   },
+   "size": [
+    2.5,
+    2.5
+   ],
+   "avgAlbedo": [
+    0.0237,
+    0.05,
+    0.0746
+   ],
+   "source": {
+    "site": "Poly Haven",
+    "id": "blue_metal_plate",
+    "url": "https://polyhaven.com/a/blue_metal_plate",
+    "license": "CC0 1.0",
+    "authors": [
+     "Rob Tuytel"
+    ],
+    "use": "Lockers, fire doors, vending machines (tinted)"
+   }
+  },
+  "stone_tile": {
+   "tiers": {
+    "1k": {
+     "albedo": "tex/1k/stone_tile_albedo.ktx2",
+     "normal": "tex/1k/stone_tile_normal.ktx2",
+     "orm": "tex/1k/stone_tile_orm.ktx2"
+    },
+    "2k": {
+     "albedo": "tex/2k/stone_tile_albedo.ktx2",
+     "normal": "tex/2k/stone_tile_normal.ktx2",
+     "orm": "tex/2k/stone_tile_orm.ktx2"
+    }
+   },
+   "size": [
+    4,
+    4
+   ],
+   "avgAlbedo": [
+    0.3493,
+    0.2839,
+    0.2131
+   ],
+   "source": {
+    "site": "Poly Haven",
+    "id": "floor_tiles_02",
+    "url": "https://polyhaven.com/a/floor_tiles_02",
+    "license": "CC0 1.0",
+    "authors": [
+     "Rob Tuytel"
+    ],
+    "use": "Mall food court floor"
+   }
+  },
+  "deck_tile": {
+   "tiers": {
+    "1k": {
+     "albedo": "tex/1k/deck_tile_albedo.ktx2",
+     "normal": "tex/1k/deck_tile_normal.ktx2",
+     "orm": "tex/1k/deck_tile_orm.ktx2"
+    },
+    "2k": {
+     "albedo": "tex/2k/deck_tile_albedo.ktx2",
+     "normal": "tex/2k/deck_tile_normal.ktx2",
+     "orm": "tex/2k/deck_tile_orm.ktx2"
+    }
+   },
+   "size": [
+    1.5,
+    1.5
+   ],
+   "avgAlbedo": [
+    0.2498,
+    0.1832,
+    0.1309
+   ],
+   "source": {
+    "site": "Poly Haven",
+    "id": "floor_tiles_08",
+    "url": "https://polyhaven.com/a/floor_tiles_08",
+    "license": "CC0 1.0",
+    "authors": [
+     "Rob Tuytel"
+    ],
+    "use": "Pool deck + locker room floor"
+   }
+  },
+  "vct": {
+   "tiers": {
+    "1k": {
+     "albedo": "tex/1k/vct_albedo.ktx2",
+     "normal": "tex/1k/vct_normal.ktx2",
+     "orm": "tex/1k/vct_orm.ktx2"
+    },
+    "2k": {
+     "albedo": "tex/2k/vct_albedo.ktx2",
+     "normal": "tex/2k/vct_normal.ktx2",
+     "orm": "tex/2k/vct_orm.ktx2"
+    }
+   },
+   "size": [
+    2,
+    2
+   ],
+   "avgAlbedo": [
+    0.2527,
+    0.1537,
+    0.0962
+   ],
+   "source": {
+    "site": "Poly Haven",
+    "id": "terrazzo_tiles",
+    "url": "https://polyhaven.com/a/terrazzo_tiles",
+    "license": "CC0 1.0",
+    "authors": [
+     "Amal Kumar"
+    ],
+    "use": "Vinyl composition tile: corridor, waiting room"
+   }
+  },
+  "shutter": {
+   "tiers": {
+    "1k": {
+     "albedo": "tex/1k/shutter_albedo.ktx2",
+     "normal": "tex/1k/shutter_normal.ktx2",
+     "orm": "tex/1k/shutter_orm.ktx2"
+    },
+    "2k": {
+     "albedo": "tex/2k/shutter_albedo.ktx2",
+     "normal": "tex/2k/shutter_normal.ktx2",
+     "orm": "tex/2k/shutter_orm.ktx2"
+    }
+   },
+   "size": [
+    2,
+    2
+   ],
+   "avgAlbedo": [
+    0.2165,
+    0.2302,
+    0.2407
+   ],
+   "source": {
+    "site": "Poly Haven",
+    "id": "painted_metal_shutter",
+    "url": "https://polyhaven.com/a/painted_metal_shutter",
+    "license": "CC0 1.0",
+    "authors": [
+     "Dario Barresi",
+     "Rico Cilliers",
+     "Charlotte Baglioni"
+    ],
+    "use": "Roll-down shop shutters"
+   }
+  },
+  "wood": {
+   "tiers": {
+    "1k": {
+     "albedo": "tex/1k/wood_albedo.ktx2",
+     "normal": "tex/1k/wood_normal.ktx2",
+     "orm": "tex/1k/wood_orm.ktx2"
+    },
+    "2k": {
+     "albedo": "tex/2k/wood_albedo.ktx2",
+     "normal": "tex/2k/wood_normal.ktx2",
+     "orm": "tex/2k/wood_orm.ktx2"
+    }
+   },
+   "size": [
+    1.83,
+    1.83
+   ],
+   "avgAlbedo": [
+    0.3608,
+    0.2116,
+    0.0982
+   ],
+   "source": {
+    "site": "Poly Haven",
+    "id": "oak_veneer_01",
+    "url": "https://polyhaven.com/a/oak_veneer_01",
+    "license": "CC0 1.0",
+    "authors": [
+     "Jenelle van Heerden"
+    ],
+    "use": "Door veneer, desk laminate"
+   }
+  },
+  "fabric": {
+   "tiers": {
+    "1k": {
+     "albedo": "tex/1k/fabric_albedo.ktx2",
+     "normal": "tex/1k/fabric_normal.ktx2",
+     "orm": "tex/1k/fabric_orm.ktx2"
+    },
+    "2k": {
+     "albedo": "tex/2k/fabric_albedo.ktx2",
+     "normal": "tex/2k/fabric_normal.ktx2",
+     "orm": "tex/2k/fabric_orm.ktx2"
+    }
+   },
+   "size": [
+    0.27,
+    0.276
+   ],
+   "avgAlbedo": [
+    0.1928,
+    0.1805,
+    0.1662
+   ],
+   "source": {
+    "site": "Poly Haven",
+    "id": "poly_wool_herringbone",
+    "url": "https://polyhaven.com/a/poly_wool_herringbone",
+    "license": "CC0 1.0",
+    "authors": [
+     "colormass",
+     "Rico Cilliers"
+    ],
+    "use": "Cubicle panels, chair upholstery"
+   }
+  },
+  "plastic": {
+   "tiers": {
+    "1k": {
+     "albedo": "tex/1k/plastic_albedo.ktx2",
+     "normal": "tex/1k/plastic_normal.ktx2",
+     "orm": "tex/1k/plastic_orm.ktx2"
+    },
+    "2k": {
+     "albedo": "tex/2k/plastic_albedo.ktx2",
+     "normal": "tex/2k/plastic_normal.ktx2",
+     "orm": "tex/2k/plastic_orm.ktx2"
+    }
+   },
+   "size": [
+    0.5,
+    0.5
+   ],
+   "avgAlbedo": [
+    0.5976,
+    0.5976,
+    0.5857
+   ],
+   "source": {
+    "site": "Procedural (generated by scripts/lib/procedural.mjs)",
+    "id": "plastic",
+    "license": "CC0 1.0 (original work)",
+    "use": "Moulded plastic (chairs, phones, housings)",
+    "note": "ambientCG Plastic018B could not be downloaded when the assets were built; procedural substitute used. Re-run \"npm run assets -- --force\" with access to ambientcg.com to use the photographed set."
+   }
+  },
+  "ceiling_tile": {
+   "tiers": {
+    "1k": {
+     "albedo": "tex/1k/ceiling_tile_albedo.ktx2",
+     "normal": "tex/1k/ceiling_tile_normal.ktx2",
+     "orm": "tex/1k/ceiling_tile_orm.ktx2"
+    },
+    "2k": {
+     "albedo": "tex/2k/ceiling_tile_albedo.ktx2",
+     "normal": "tex/2k/ceiling_tile_normal.ktx2",
+     "orm": "tex/2k/ceiling_tile_orm.ktx2"
+    }
+   },
+   "size": [
+    1.2,
+    1.2
+   ],
+   "avgAlbedo": [
+    0.5555,
+    0.5416,
+    0.5055
+   ],
+   "source": {
+    "site": "Procedural (generated by scripts/lib/procedural.mjs)",
+    "id": "ceilingTile",
+    "license": "CC0 1.0 (original work)",
+    "use": "Fissured mineral-fibre ceiling tile surface (modelled 60x120 cm tiles)"
+   }
+  }
+ },
+ "hdris": {
+  "tiled": {
+   "file": "hdri/tiled.hdr",
+   "width": 512,
+   "height": 256,
+   "average": [
+    1.17957,
+    0.92426,
+    0.73652
+   ],
+   "source": {
+    "site": "Poly Haven",
+    "id": "abandoned_tiled_room",
+    "url": "https://polyhaven.com/a/abandoned_tiled_room",
+    "license": "CC0 1.0",
+    "authors": [
+     "Sergej Majboroda"
+    ],
+    "use": "Reflections: pool hall, locker room"
+   }
+  },
+  "concrete": {
+   "file": "hdri/concrete.hdr",
+   "width": 512,
+   "height": 256,
+   "average": [
+    0.81626,
+    0.73418,
+    0.59228
+   ],
+   "source": {
+    "site": "Poly Haven",
+    "id": "bank_vault",
+    "url": "https://polyhaven.com/a/bank_vault",
+    "license": "CC0 1.0",
+    "authors": [
+     "Dimitrios Savva",
+     "Jarod Guest"
+    ],
+    "use": "Reflections: stairwell, lobby"
+   }
+  },
+  "office": {
+   "file": "hdri/office.hdr",
+   "width": 512,
+   "height": 256,
+   "average": [
+    0.79508,
+    0.84421,
+    0.86242
+   ],
+   "source": {
+    "site": "Poly Haven",
+    "id": "abandoned_factory_canteen_01",
+    "url": "https://polyhaven.com/a/abandoned_factory_canteen_01",
+    "license": "CC0 1.0",
+    "authors": [
+     "Sergej Majboroda"
+    ],
+    "use": "Reflections: office, corridor, waiting room, food court"
+   }
+  },
+  "daylight": {
+   "file": "hdri/daylight.hdr",
+   "width": 512,
+   "height": 256,
+   "average": [
+    0.58254,
+    0.59361,
+    0.56639
+   ],
+   "source": {
+    "site": "Poly Haven",
+    "id": "abandoned_parking",
+    "url": "https://polyhaven.com/a/abandoned_parking",
+    "license": "CC0 1.0",
+    "authors": [
+     "Sergej Majboroda"
+    ],
+    "use": "Secret ending: daylight lighting + backplate"
+   },
+   "backplate": "hdri/daylight_backplate.jpg"
+  },
+  "garage": {
+   "file": "hdri/garage.hdr",
+   "width": 512,
+   "height": 256,
+   "average": [
+    0.52078,
+    0.49017,
+    0.32009
+   ],
+   "source": {
+    "site": "Poly Haven",
+    "id": "garage",
+    "url": "https://polyhaven.com/a/garage",
+    "license": "CC0 1.0",
+    "authors": [
+     "Greg Zaal"
+    ],
+    "use": "Reflections: parking garage"
+   }
+  }
+ },
+ "audio": {},
+ "sources": [
+  {
+   "asset": "texture:concrete_floor",
+   "site": "Poly Haven",
+   "id": "concrete_floor_worn_001",
+   "url": "https://polyhaven.com/a/concrete_floor_worn_001",
+   "license": "CC0 1.0",
+   "authors": [
+    "Dimitrios Savva",
+    "Rico Cilliers"
+   ],
+   "use": "Garage + stairwell floors"
+  },
+  {
+   "asset": "texture:pool_tile",
+   "site": "Poly Haven",
+   "id": "long_white_tiles",
+   "url": "https://polyhaven.com/a/long_white_tiles",
+   "license": "CC0 1.0",
+   "authors": [
+    "Jenelle van Heerden",
+    "Sergej Majboroda"
+   ],
+   "use": "Pool basin and pool hall walls"
+  },
+  {
+   "asset": "texture:carpet",
+   "site": "Poly Haven",
+   "id": "dirty_carpet",
+   "url": "https://polyhaven.com/a/dirty_carpet",
+   "license": "CC0 1.0",
+   "authors": [
+    "Rohit Seervi"
+   ],
+   "use": "Office carpet tiles (60 cm loop pile)"
+  },
+  {
+   "asset": "texture:cmu",
+   "site": "Poly Haven",
+   "id": "concrete_wall_004",
+   "url": "https://polyhaven.com/a/concrete_wall_004",
+   "license": "CC0 1.0",
+   "authors": [
+    "Dario Barresi",
+    "Charlotte Baglioni"
+   ],
+   "use": "Painted block walls: stairwell, service areas"
+  },
+  {
+   "asset": "texture:linoleum",
+   "site": "Poly Haven",
+   "id": "old_linoleum_flooring_01",
+   "url": "https://polyhaven.com/a/old_linoleum_flooring_01",
+   "license": "CC0 1.0",
+   "authors": [
+    "Charlotte Baglioni"
+   ],
+   "use": "Break room linoleum"
+  },
+  {
+   "asset": "texture:concrete_wall",
+   "site": "Poly Haven",
+   "id": "concrete_wall_008",
+   "url": "https://polyhaven.com/a/concrete_wall_008",
+   "license": "CC0 1.0",
+   "authors": [
+    "Dario Barresi",
+    "Charlotte Baglioni"
+   ],
+   "use": "Board-formed concrete: garage walls, pillars"
+  },
+  {
+   "asset": "texture:paint",
+   "site": "Poly Haven",
+   "id": "painted_plaster_wall",
+   "url": "https://polyhaven.com/a/painted_plaster_wall",
+   "license": "CC0 1.0",
+   "authors": [
+    "Amal Kumar"
+   ],
+   "use": "Painted drywall / plaster walls"
+  },
+  {
+   "asset": "texture:marble",
+   "site": "Poly Haven",
+   "id": "marble_01",
+   "url": "https://polyhaven.com/a/marble_01",
+   "license": "CC0 1.0",
+   "authors": [
+    "Rob Tuytel"
+   ],
+   "use": "Lobby floor"
+  },
+  {
+   "asset": "texture:painted_metal",
+   "site": "Poly Haven",
+   "id": "blue_metal_plate",
+   "url": "https://polyhaven.com/a/blue_metal_plate",
+   "license": "CC0 1.0",
+   "authors": [
+    "Rob Tuytel"
+   ],
+   "use": "Lockers, fire doors, vending machines (tinted)"
+  },
+  {
+   "asset": "texture:stone_tile",
+   "site": "Poly Haven",
+   "id": "floor_tiles_02",
+   "url": "https://polyhaven.com/a/floor_tiles_02",
+   "license": "CC0 1.0",
+   "authors": [
+    "Rob Tuytel"
+   ],
+   "use": "Mall food court floor"
+  },
+  {
+   "asset": "texture:deck_tile",
+   "site": "Poly Haven",
+   "id": "floor_tiles_08",
+   "url": "https://polyhaven.com/a/floor_tiles_08",
+   "license": "CC0 1.0",
+   "authors": [
+    "Rob Tuytel"
+   ],
+   "use": "Pool deck + locker room floor"
+  },
+  {
+   "asset": "texture:vct",
+   "site": "Poly Haven",
+   "id": "terrazzo_tiles",
+   "url": "https://polyhaven.com/a/terrazzo_tiles",
+   "license": "CC0 1.0",
+   "authors": [
+    "Amal Kumar"
+   ],
+   "use": "Vinyl composition tile: corridor, waiting room"
+  },
+  {
+   "asset": "texture:shutter",
+   "site": "Poly Haven",
+   "id": "painted_metal_shutter",
+   "url": "https://polyhaven.com/a/painted_metal_shutter",
+   "license": "CC0 1.0",
+   "authors": [
+    "Dario Barresi",
+    "Rico Cilliers",
+    "Charlotte Baglioni"
+   ],
+   "use": "Roll-down shop shutters"
+  },
+  {
+   "asset": "texture:wood",
+   "site": "Poly Haven",
+   "id": "oak_veneer_01",
+   "url": "https://polyhaven.com/a/oak_veneer_01",
+   "license": "CC0 1.0",
+   "authors": [
+    "Jenelle van Heerden"
+   ],
+   "use": "Door veneer, desk laminate"
+  },
+  {
+   "asset": "texture:fabric",
+   "site": "Poly Haven",
+   "id": "poly_wool_herringbone",
+   "url": "https://polyhaven.com/a/poly_wool_herringbone",
+   "license": "CC0 1.0",
+   "authors": [
+    "colormass",
+    "Rico Cilliers"
+   ],
+   "use": "Cubicle panels, chair upholstery"
+  },
+  {
+   "asset": "texture:plastic",
+   "site": "Procedural (generated by scripts/lib/procedural.mjs)",
+   "id": "plastic",
+   "license": "CC0 1.0 (original work)",
+   "use": "Moulded plastic (chairs, phones, housings)",
+   "note": "ambientCG Plastic018B could not be downloaded when the assets were built; procedural substitute used. Re-run \"npm run assets -- --force\" with access to ambientcg.com to use the photographed set."
+  },
+  {
+   "asset": "texture:ceiling_tile",
+   "site": "Procedural (generated by scripts/lib/procedural.mjs)",
+   "id": "ceilingTile",
+   "license": "CC0 1.0 (original work)",
+   "use": "Fissured mineral-fibre ceiling tile surface (modelled 60x120 cm tiles)"
+  },
+  {
+   "asset": "hdri:tiled",
+   "site": "Poly Haven",
+   "id": "abandoned_tiled_room",
+   "url": "https://polyhaven.com/a/abandoned_tiled_room",
+   "license": "CC0 1.0",
+   "authors": [
+    "Sergej Majboroda"
+   ],
+   "use": "Reflections: pool hall, locker room"
+  },
+  {
+   "asset": "hdri:concrete",
+   "site": "Poly Haven",
+   "id": "bank_vault",
+   "url": "https://polyhaven.com/a/bank_vault",
+   "license": "CC0 1.0",
+   "authors": [
+    "Dimitrios Savva",
+    "Jarod Guest"
+   ],
+   "use": "Reflections: stairwell, lobby"
+  },
+  {
+   "asset": "hdri:office",
+   "site": "Poly Haven",
+   "id": "abandoned_factory_canteen_01",
+   "url": "https://polyhaven.com/a/abandoned_factory_canteen_01",
+   "license": "CC0 1.0",
+   "authors": [
+    "Sergej Majboroda"
+   ],
+   "use": "Reflections: office, corridor, waiting room, food court"
+  },
+  {
+   "asset": "hdri:daylight",
+   "site": "Poly Haven",
+   "id": "abandoned_parking",
+   "url": "https://polyhaven.com/a/abandoned_parking",
+   "license": "CC0 1.0",
+   "authors": [
+    "Sergej Majboroda"
+   ],
+   "use": "Secret ending: daylight lighting + backplate"
+  },
+  {
+   "asset": "hdri:garage",
+   "site": "Poly Haven",
+   "id": "garage",
+   "url": "https://polyhaven.com/a/garage",
+   "license": "CC0 1.0",
+   "authors": [
+    "Greg Zaal"
+   ],
+   "use": "Reflections: parking garage"
+  }
+ ]
+}
