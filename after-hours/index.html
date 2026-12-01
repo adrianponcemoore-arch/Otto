@@ -64,7 +64,12 @@
     <div class="clock" id="start-clock">03:17 AM</div>
     <div class="progress" id="load-progress"><div class="bar" id="load-bar"></div></div>
     <div class="status" id="load-status">loading…</div>
-    <div class="tap hidden" id="tap-start">Tap to clock in.</div>
+    <button class="clockin hidden" id="tap-start" type="button" aria-label="Clock in and start">
+      <span class="ci-led"></span>
+      <span class="ci-label" id="ci-label" data-text="CLOCK IN">CLOCK IN</span>
+      <span class="ci-slot"></span>
+    </button>
+    <div class="ci-sub hidden" id="ci-sub">you are expected.</div>
     <div class="controls-help" id="controls-help">
       WASD move · mouse look · SHIFT run · C / CTRL crouch · F flashlight<br/>
       E interact (tap = fast, hold = slow) · SPACE hold breath · TAB notes · ESC pause

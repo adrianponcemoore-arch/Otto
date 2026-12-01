@@ -529,17 +529,40 @@ export class Game {
 
   // ------------------------------------------------------------------ boot UI
   _showTapToStart() {
-    const tap = document.getElementById('tap-start');
+    const btn = document.getElementById('tap-start');
+    const label = document.getElementById('ci-label');
     document.getElementById('load-progress').classList.add('hidden');
-    tap.classList.remove('hidden');
-    const start = async () => {
-      window.removeEventListener('pointerdown', start);
+    btn.classList.remove('hidden');
+    document.getElementById('ci-sub').classList.remove('hidden');
+    // every few seconds the label is, for a frame, not what it says
+    let glitchT;
+    const glitch = () => {
+      glitchT = setTimeout(() => {
+        const words = ['STAY', 'DON\'T', 'STAY', '03:17'];
+        label.textContent = words[Math.floor(Math.random() * words.length)];
+        label.classList.add('glitch');
+        setTimeout(() => { label.textContent = 'CLOCK IN'; label.classList.remove('glitch'); glitch(); }, 70 + Math.random() * 90);
+      }, 4500 + Math.random() * 7000);
+    };
+    glitch();
+    let going = false;
+    const start = async (e) => {
+      if (going) return;
+      if (e && e.type === 'keydown' && !['Enter', 'Space'].includes(e.code)) return;
+      going = true;
+      clearTimeout(glitchT);
       window.removeEventListener('keydown', start);
+      // audio must be unlocked inside the gesture (iOS)
       await this.audio.unlock();
       try { this.audio.setVolume(parseFloat(localStorage.getItem('ah.vol') || '0.9')); } catch { /* ignore */ }
-      this.startGame(false);
+      // the time clock stamps your card
+      this.audio.play('slam', { gain: 0.35, rate: 1.9, wet: 0.3 });
+      this.audio.play('latch', { gain: 0.6, rate: 0.7, wet: 0.2, delay: 0.05 });
+      label.textContent = 'CLOCKED IN';
+      btn.classList.add('punched');
+      setTimeout(() => this.startGame(false), 650);
     };
-    window.addEventListener('pointerdown', start);
+    btn.addEventListener('click', start);
     window.addEventListener('keydown', start);
   }
 

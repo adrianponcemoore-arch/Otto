@@ -128,3 +128,45 @@ canvas#view { position: fixed; inset: 0; width: 100vw; height: 100vh; height: 10
 #rotate { display: none; position: fixed; inset: 0; z-index: 100; background: #000; color: #bbb; align-items: center; justify-content: center; text-align: center; font-size: 15px; letter-spacing: 0.2em; line-height: 2; }
 #rotate span { font-size: 11px; color: #666; letter-spacing: 0.15em; }
 @media (orientation: portrait) and (pointer: coarse) { #rotate { display: flex; } }
+
+/* ---------- ominous play button (a night-shift time clock) ---------- */
+.clockin {
+  position: relative; margin: 40px auto 0; display: block; cursor: pointer;
+  width: min(300px, 74vw); padding: 22px 0 26px; background: radial-gradient(ellipse at 50% 120%, rgba(60,70,58,0.35), rgba(0,0,0,0) 70%), #050505;
+  border: 1px solid rgba(190,186,170,0.22); border-radius: 2px; color: #b9b4a6;
+  font-family: "Courier New", Courier, monospace; letter-spacing: 0.55em; font-size: 15px;
+  box-shadow: inset 0 0 18px rgba(0,0,0,0.9), 0 0 0 rgba(170,200,160,0);
+  animation: ci-breathe 5.2s ease-in-out infinite, appear 3s 0.2s both;
+  -webkit-tap-highlight-color: transparent; outline: none; overflow: hidden;
+}
+.clockin::after { /* scanline grime */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(0deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 3px);
+}
+.clockin:hover, .clockin:focus-visible { border-color: rgba(210,205,190,0.42); color: #d8d2c2; }
+.clockin:hover .ci-label { animation: ci-flicker 2.8s steps(1) infinite, ci-shiver 0.12s linear infinite; }
+.clockin:active { transform: scale(0.985); }
+.ci-label { position: relative; display: inline-block; margin-right: -0.55em; animation: ci-flicker 4.6s steps(1) infinite;
+  text-shadow: 1px 0 rgba(255,40,40,0.35), -1px 0 rgba(40,180,255,0.3), 0 0 10px rgba(190,220,180,0.25); }
+.ci-label.glitch { color: #c94b3c; letter-spacing: 0.9em; text-shadow: 2px 0 rgba(255,0,0,0.6), -2px 0 rgba(0,200,255,0.5); }
+.ci-led { position: absolute; left: 14px; top: 50%; width: 5px; height: 5px; margin-top: -2.5px; border-radius: 50%;
+  background: #7a1a12; box-shadow: 0 0 6px rgba(255,40,20,0.7); animation: blink 2.6s steps(2) infinite; }
+.ci-slot { position: absolute; left: 22%; right: 22%; bottom: 9px; height: 2px; background: #000; box-shadow: 0 1px 0 rgba(255,255,255,0.08), inset 0 1px 2px rgba(0,0,0,1); }
+.ci-sub { margin-top: 18px; font-size: 10px; letter-spacing: 0.35em; color: #4a4741; text-transform: lowercase; animation: appear 4s 2.5s both; }
+.clockin.punched { animation: ci-punch 0.9s ease-out forwards; }
+.clockin.punched .ci-label { animation: none; color: #e9e3d2; }
+@keyframes ci-breathe { 0%,100% { box-shadow: inset 0 0 18px rgba(0,0,0,0.9), 0 0 0 rgba(170,200,160,0); } 50% { box-shadow: inset 0 0 18px rgba(0,0,0,0.9), 0 0 26px rgba(170,200,160,0.07); } }
+@keyframes ci-flicker { 0% { opacity: 1; } 61% { opacity: 1; } 62% { opacity: 0.25; } 63% { opacity: 0.9; } 64% { opacity: 0.1; } 66% { opacity: 1; } 88% { opacity: 0.85; } 89% { opacity: 1; } }
+@keyframes ci-shiver { 0% { transform: translate(0, 0); } 25% { transform: translate(0.6px, -0.4px); } 50% { transform: translate(-0.5px, 0.3px); } 75% { transform: translate(0.3px, 0.5px); } }
+@keyframes ci-punch { 0% { background: #2a2824; } 12% { background: #050505; transform: translateY(2px); } 30% { transform: none; opacity: 1; } 100% { opacity: 0; } }
+
+/* short landscape phones: keep the whole start screen on screen */
+@media (max-height: 520px) {
+  .warn { margin-bottom: 18px; line-height: 1.7; }
+  .clock { margin-top: 8px; }
+  .progress { margin: 22px auto 8px; }
+  .clockin { margin-top: 20px; padding: 15px 0 19px; }
+  .ci-sub { margin-top: 10px; }
+  .controls-help { margin-top: 14px; }
+}
+@media (pointer: coarse) { .controls-help { display: none; } }
