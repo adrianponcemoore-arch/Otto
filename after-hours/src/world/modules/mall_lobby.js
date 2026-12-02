@@ -80,7 +80,7 @@ export function buildFoodcourt(sb) {
   sb.add(cylinder(2.3, 2.3, 0.02, 48), 'pool_floor', matrix([fx, 0.1, fz]), { density: 6 });
   sb.add(cylinder(0.25, 0.32, 1.4, 24), 'counter', matrix([fx, 0.8, fz]), { density: 8 });
   sb.add(lathe([[0, 1.45], [0.9, 1.5], [1.0, 1.62], [0.95, 1.65], [0.85, 1.56], [0, 1.52]], 32), 'counter', matrix([fx, 0, fz]), { density: 8 });
-  sb.collider([fx - 2.5, 0, fz - 2.5], [fx + 2.5, 0.45, fz + 2.5]);
+  sb.cyl([fx, 0.24, fz], 2.5, 0.24);
   sb.anchor('fountain', { pos: [fx, 0, fz] });
   // planters
   for (const [x, z] of [[4, 24], [32, 24], [4, 8], [32, 9]]) {
@@ -146,7 +146,7 @@ export function buildLobby(sb) {
   });
   // reception desk (wood + stone top)
   sb.add(bevelBox(5.0, 1.1, 0.9, 0.01, 2), 'wood_panel', matrix([12, 0.55, 5.0]), { density: 8, collider: 'box' });
-  sb.add(bevelBox(5.1, 0.05, 1.0, 0.01, 2), 'counter', matrix([12, 1.12, 5.0]), { density: 10 });
+  sb.add(bevelBox(5.1, 0.05, 1.0, 0.01, 2), 'counter', matrix([12, 1.12, 5.0]), { density: 10, collider: 'box' });
   sb.anchor('reception', { top: [12, 1.15, 5.0], behind: [12, 0, 4.0] });
   // big planters + benches
   for (const [x, z] of [[3, 14], [21, 14]]) { sb.add(bevelBox(1.2, 0.7, 1.2, 0.02, 2), 'counter', matrix([x, 0.35, z]), { density: 8, collider: 'box' }); sb.anchor('planter', [x, 0.7, z]); }

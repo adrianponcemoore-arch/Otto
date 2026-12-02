@@ -15,6 +15,7 @@ Processed assets and baked lighting are committed, so `npm install && npm run de
 - `npm run assets` — downloads CC0 textures/HDRIs (Poly Haven), encodes KTX2 (1K mobile / 2K desktop). Optional ambientCG plastic; optional Freesound CC0 audio with `FREESOUND_API_KEY` (licence verified via API).
 - `npm run bake` — offline ray-traced lightmaps + irradiance probes for every module (`--fast` for previews).
 - `npm run shots` — Playwright screenshot QA; `node scripts/playtest.mjs` — automated systems playtest.
+- `node scripts/collision-scan.mjs` — finds solid-looking geometry you could walk through; `node scripts/reach-check.mjs` — checks every pickup / hiding spot is reachable.
 - `scripts/make-voice.py` — re-renders the entity's opening monologue (`public/assets/voice/intro.mp3` + subtitle/envelope JSON) with Kokoro TTS + ffmpeg/rubberband (setup steps in the script header).
 
 ## Controls
@@ -31,7 +32,7 @@ All third-party assets are CC0 1.0; the full per-asset list (site, id, URL, auth
 - Entity voice: generated with Kokoro-82M (Apache-2.0, voice `bm_george`) via kokoro-onnx, then pitched down and layered with ffmpeg; the rendered file is original to this project.
 
 ## Status / known issues
-Working: all 9 zones with baked lighting, camera-simulation post stack, physics doors (tap / hold / drag), portals, looping stairwell, stretching corridor, entity AI + IK rig, fear, director scares, hiding + breath, keycards / notes / batteries, checkpoints, both endings. Opening cutscene with subtitles, objective hint, `node scripts/playtest.mjs` runs 13 system checks (incl. getting out from under a desk with a chair in the way, climbing stairs, and the cutscene).
+Working: all 9 zones with baked lighting, camera-simulation post stack, physics doors (tap / hold / drag), portals, looping stairwell, stretching corridor, entity AI + IK rig, fear, director scares, hiding + breath, keycards / notes / batteries, checkpoints, both endings. Opening cutscene with subtitles, objective hint, `node scripts/playtest.mjs` runs 14 system checks (incl. getting out from under a desk with a chair in the way, solid furniture, climbing stairs, and the cutscene).
 
 Performance: rooms are culled by zone and distance, static props are batched per room by material, and keycaps / chair parts are simplified. Office (heaviest view) ≈ 430 draw calls on Low.
 

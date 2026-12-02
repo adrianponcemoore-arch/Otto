@@ -117,6 +117,7 @@ export class World {
         if (c.type === 'box') this.physics.addStaticBox(c.min, c.max, inst.matrix, c.tag);
         else if (c.type === 'obb') this.physics.addStaticOBB(c.center, c.half, c.quat, inst.matrix);
         else if (c.type === 'trimesh') this.physics.addStaticTrimesh(c.positions, inst.matrix);
+        else if (c.type === 'cyl') this.physics.addStaticCylinder(c.center, c.r, c.hh, inst.matrix, c.tag);
       }
     }
     // fixture lenses + registry

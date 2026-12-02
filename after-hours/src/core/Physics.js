@@ -37,6 +37,18 @@ export class Physics {
     return col;
   }
 
+  /** Upright cylinder (round fountains, planter pots): you stop at the curve, not an invisible square corner. */
+  addStaticCylinder(center, radius, halfHeight, matrix = null, tag = null) {
+    if (radius <= 0.01 || halfHeight <= 0.005) return null;
+    const c = new THREE.Vector3(...center), q = new THREE.Quaternion();
+    if (matrix) { c.applyMatrix4(matrix); q.setFromRotationMatrix(matrix); }
+    const desc = this.R.ColliderDesc.cylinder(halfHeight, radius).setTranslation(c.x, c.y, c.z).setRotation(q)
+      .setCollisionGroups(groups(GROUP_STATIC, 0xffff)).setFriction(0.8);
+    const col = this.world.createCollider(desc);
+    if (tag) col.userTag = tag;
+    return col;
+  }
+
   addStaticOBB(center, half, quat, matrix = null) {
     const c = new THREE.Vector3(...center), q = new THREE.Quaternion(...quat);
     if (matrix) { c.applyMatrix4(matrix); q.premultiply(new THREE.Quaternion().setFromRotationMatrix(matrix)); }

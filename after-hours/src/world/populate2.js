@@ -354,7 +354,8 @@ export function populateFood(ctx, inst, seed) {
   }
   const counters = A.counterTop || [];
   out.keycardSpots.push({ pos: counters[rng.int(0, counters.length - 1)].clone().add(V(0, 0.005, 0)), normal: UP });
-  out.keycardSpots.push({ pos: L2W(inst, 18.6, 0.13, 23.2), normal: UP, fountain: true });
+  // in the dry basin, close enough to the rim to reach over it
+  out.keycardSpots.push({ pos: L2W(inst, 18.5, 0.13, 23.85), normal: UP, fountain: true });
   out.batterySpots.push({ pos: counters[0].clone().add(V(0.6, 0.002, 0)), normal: UP });
   out.noteSpots.push({ pos: L2W(inst, 7, 0.76, 7), normal: UP });
   out.speaker = L2W(inst, 18, 4.9, 8);

@@ -31,7 +31,7 @@ export function buildWaiting(sb) {
   wallRun(sb, { axis: 'x', fixed: rz1, from: rx0, to: rx1, side: -1, h: H, mat: 'wall_office' });
   sb.add(bevelBox(3.0, 0.035, 0.7, 0.006, 1), 'counter_lam', matrix([rx0 + 0.55, 0.95, 6.0], Math.PI / 2), { density: 16 });
   sb.add(bevelBox(0.6, 0.93, 3.0, 0.006, 1), 'cabinet_wood', matrix([rx0 + 0.5, 0.465, 6.0]), { density: 12, collider: 'box' });
-  sb.add(bevelBox(3.4, 0.04, 0.32, 0.006, 1), 'counter_lam', matrix([W - 0.12, 0.95, 6.0], Math.PI / 2), { density: 16 });
+  sb.add(bevelBox(3.4, 0.04, 0.32, 0.006, 1), 'counter_lam', matrix([W - 0.12, 0.95, 6.0], Math.PI / 2), { density: 16, collider: 'box' });
   dropCeiling(sb, { x0: rx0, z0: rz0, x1: rx1, z1: rz1, y: H, cellX: 3.2 / 3, cellZ: 0.6, seed: 13, missing: 0, fixtureAt: (i, j) => (i === 1 && j === 4 ? { state: 'off' } : null), lightIdStart: 20 });
   sb.anchor('receptionWindow', { a: win.a, b: win.b, y0: win.bottom, y1: win.top, x: W - 0.07 });
   sb.anchor('reception', { desk: [rx0 + 0.55, 0.97, 6.0], chair: [rx0 + 1.3, 0, 6.0] });

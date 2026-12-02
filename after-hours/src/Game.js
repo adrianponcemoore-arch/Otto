@@ -96,6 +96,9 @@ export class Game {
     this.interact = new Interact(this);
     await this.buildWorld();
     this._setStatus('mapping the dark', 0.85);
+    // let the physics world register every collider (furniture placed during
+    // population included) before the walkable map is probed
+    this.physics.world.step();
     this._buildNav();
     this._buildGameplay();
     this._groupPropsByRoom();
@@ -827,6 +830,7 @@ export class Game {
     const game = this;
     return {
       ready: false,
+      THREE,
       setView(x, y, z, yaw, pitch) {
         game.player.teleport(new THREE.Vector3(x, y, z));
         game.player.yaw = game.player.smoothYaw = yaw;

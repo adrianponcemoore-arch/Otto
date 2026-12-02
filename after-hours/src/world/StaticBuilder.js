@@ -57,6 +57,8 @@ export class StaticBuilder {
   collider(min, max, tag) { this.colliders.push({ type: 'box', min, max, tag }); }
   /** Oriented box collider (e.g. stair ramps). */
   obb(center, half, quat, tag) { this.colliders.push({ type: 'obb', center, half, quat, tag }); }
+  /** Upright cylinder collider. */
+  cyl(center, radius, halfHeight, tag) { this.colliders.push({ type: 'cyl', center, r: radius, hh: halfHeight, tag }); }
 
   /** Rectangular Lambertian emitter (fixture lens etc.). */
   light(l) {

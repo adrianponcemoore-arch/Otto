@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { GROUP_STATIC } from '../core/Physics.js';
 
 const CELL = 0.4;
+const TINY_AREA = 12;   // cells (≈2 m²)
 
 class Heap {
   constructor() { this.a = []; }
@@ -58,17 +59,22 @@ export class NavGrid {
       area++;
     }
     this.areaCount = area;
+    // little walkable pockets boxed in by furniture (between desk legs, behind
+    // a pedestal) are useless for pathing — keep them out of spawns and targets
+    this.areaSize = new Map();
+    for (const c of this.cells.values()) this.areaSize.set(c.area, (this.areaSize.get(c.area) || 0) + 1);
+    for (const c of this.cells.values()) c.tiny = this.areaSize.get(c.area) < TINY_AREA;
   }
 
   cellAt(v) { const [ix, iz] = this.toCell(v); return this.cells.get(this.key(ix, iz)); }
 
-  nearest(v, maxR = 3) {
+  nearest(v, maxR = 3, allowTiny = false) {
     const [ix, iz] = this.toCell(v);
     let best = null, bd = Infinity;
     const R = Math.ceil(maxR / CELL);
     for (let dx = -R; dx <= R; dx++) for (let dz = -R; dz <= R; dz++) {
       const c = this.cells.get(this.key(ix + dx, iz + dz));
-      if (!c || this._blocked(c)) continue;
+      if (!c || this._blocked(c) || (c.tiny && !allowTiny)) continue;
       const d = dx * dx + dz * dz;
       if (d < bd) { bd = d; best = c; }
     }
@@ -150,7 +156,7 @@ export class NavGrid {
       const a = rng.float(0, Math.PI * 2), r = rng.float(rmin, rmax);
       const p = new THREE.Vector3(v.x + Math.cos(a) * r, v.y, v.z + Math.sin(a) * r);
       const c = this.cellAt(p);
-      if (c && c.area === area && !this._blocked(c) && (!filter || filter(this.center(c.ix, c.iz, c.y)))) return this.center(c.ix, c.iz, c.y);
+      if (c && !c.tiny && c.area === area && !this._blocked(c) && (!filter || filter(this.center(c.ix, c.iz, c.y)))) return this.center(c.ix, c.iz, c.y);
     }
     return null;
   }

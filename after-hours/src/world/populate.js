@@ -23,7 +23,46 @@ export function place(ctx, type, inst, pos, rotY = 0, { variant = {}, physics = 
   }
   g.userData.type = type;
   g.updateMatrixWorld(true);
+  if (!physics && ctx.physics && SOLID[type]) addPropCollider(ctx, g, type, inst);
   return g;
+}
+
+// Furniture that should stop you (and the entity's pathing) when it isn't a
+// physics object. 'box' = whole prop, 'floor' = only when standing on the floor,
+// 'pot' = just the planter pot (you can brush through the leaves).
+const SOLID = {
+  car: 'box', linkedSeats: 'box', courtTable: 'box', bench: 'box', copier: 'box', startBlock: 'box',
+  cooler: 'box', ticketDispenser: 'box', lifeguardChair: 'box', officeChair: 'box', stackChair: 'box',
+  plasticChair: 'box', crtFloor: 'box', crt: 'floor', deadPlant: 'pot', planterPlant: 'pot', toilet: 'box',
+};
+const POT_MATS = new Set(['terracotta', 'soil']);
+const _bb = new THREE.Box3(), _gb = new THREE.Box3();
+
+function addPropCollider(ctx, g, type, inst) {
+  const mode = SOLID[type];
+  const floorY = inst && inst.position ? inst.position.y : 0;
+  if (mode === 'floor' && g.position.y - floorY > 0.3) return;
+  _bb.makeEmpty();
+  const def = g.userData.def;
+  for (const [mat, geo] of Object.entries(def.parts || {})) {
+    if (!geo || (mode === 'pot' && !POT_MATS.has(mat))) continue;
+    if (!geo.boundingBox) geo.computeBoundingBox();
+    _bb.union(_gb.copy(geo.boundingBox));
+  }
+  if (_bb.isEmpty()) return;
+  const sx = _bb.max.x - _bb.min.x, sy = _bb.max.y - _bb.min.y, sz = _bb.max.z - _bb.min.z;
+  if (Math.max(sx, sz) < 0.15 || sy < 0.15) return;
+  // a hair inside the visible shape so you can stand right up against it
+  const inset = 0.01;
+  const top = Math.min(_bb.max.y, _bb.min.y + 2.2);
+  if (mode === 'pot') {
+    // pots are round
+    const r = Math.max(sx, sz) / 2 - inset;
+    ctx.physics.addStaticCylinder([(_bb.min.x + _bb.max.x) / 2, (_bb.min.y + top) / 2, (_bb.min.z + _bb.max.z) / 2], r, (top - _bb.min.y) / 2, g.matrixWorld, 'prop');
+    return;
+  }
+  const min = [_bb.min.x + inset, _bb.min.y, _bb.min.z + inset], max = [_bb.max.x - inset, top, _bb.max.z - inset];
+  ctx.physics.addStaticBox(min, max, g.matrixWorld, 'prop');
 }
 
 function cardOn(ctx, inst, texture, w, h, pos, normal, rot = 0, opts = {}) {

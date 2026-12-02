@@ -109,6 +109,26 @@ for (let k = 0; k < 4; k++) {
 }
 check('leaving a desk hiding spot stands you up somewhere you can walk', hide.every((h) => !h.crouched && !h.locked && h.moved > 0.6), JSON.stringify(hide));
 
+// 3c. furniture is solid: walk straight at the biggest prop (a parked car) and stop at its side
+const solid0 = await ev(() => {
+  const g = window.__ah.game, V = g.player.pos.constructor;
+  let best = null, bv = 0;
+  g.physics.world.forEachCollider((c) => { if (c.userTag !== 'prop') return; const h = c.halfExtents && c.halfExtents(); if (h && h.x * h.z > bv) { bv = h.x * h.z; best = c; } });
+  if (!best) return null;
+  const t = best.translation(), h = best.halfExtents(), q = best.rotation();
+  const Q = new (g.camera.quaternion.constructor)(q.x, q.y, q.z, q.w);
+  const ax = new V(1, 0, 0).applyQuaternion(Q); ax.y = 0; ax.normalize();
+  const start = new V(t.x, t.y - h.y, t.z).addScaledVector(ax, h.x + 1.4);
+  g.player.teleport(start);
+  g.player.yaw = g.player.smoothYaw = Math.atan2(ax.x, ax.z); g.player.pitch = g.player.smoothPitch = 0;
+  window.__solid = { c: [t.x, t.z], ax: [ax.x, ax.z], hx: h.x };
+  return { props: (() => { let n = 0; g.physics.world.forEachCollider((c) => { if (c.userTag === 'prop') n++; }); return n; })(), hx: +h.x.toFixed(2) };
+});
+await frames(3);
+await page.keyboard.down('KeyW'); await frames(60); await page.keyboard.up('KeyW');
+const solid1 = await ev(() => { const g = window.__ah.game, s = window.__solid; const d = (g.player.pos.x - s.c[0]) * s.ax[0] + (g.player.pos.z - s.c[1]) * s.ax[1]; return { gap: +(d - s.hx).toFixed(2) }; });
+check('furniture is solid (you stop at a parked car)', !!solid0 && solid0.props > 30 && solid1.gap > 0.2 && solid1.gap < 0.6, JSON.stringify({ solid0, solid1 }));
+
 // 4. keycards
 const cards = await ev(() => { const g = window.__ah.game; g.items.keycards.slice(0, 3).forEach((k) => g.items.takeCard(k)); return { n: g.items.taken.cards.size, phase: g.director.phase, ent: g.entity.state }; });
 check('keycards collected advance the phase', cards.n === 3 && cards.phase === 2, JSON.stringify(cards));
